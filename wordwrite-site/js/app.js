@@ -11,7 +11,7 @@ function route(){
 addEventListener('hashchange',route);
 addEventListener('load',()=>scrollTo(0,0));
 saveLocal();syncSettings();renderMine();build();route();
-$('#syncNote').textContent='v7';
+$('#syncNote').textContent='v8';
 
 /* ---------- key ---------- */
 $('#keyBtn').onclick=e=>{e.preventDefault();$('#keyIn').value=getKey();$('#keyMsg').textContent=getKey()?'已儲存金鑰。':'尚未設定金鑰。';$('#keyModal').hidden=false;$('#keyIn').focus()};

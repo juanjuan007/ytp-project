@@ -26,12 +26,12 @@ function stats(){
   $('#sMast').textContent=cards.filter(c=>(c.box||0)>=6).length;
 }
 const hsh=w=>{let x=7;for(const ch of w)x=(x*31+ch.charCodeAt(0))>>>0;return x};
-// 這一輪要練的字：先放今天該複習的，再補新字（內建字庫由 Level 1 開始）
+// 這一輪要練的字：先從今天該複習的字隨機抽，不夠再從範圍內隨機抽新字，最後打亂順序
 function pickCards(){
   const now=Date.now(),cards=allCards();
-  const due=cards.filter(c=>c.seen&&c.due<=now).sort((a,b)=>a.due-b.due);
-  const fresh=cards.filter(c=>!c.seen).sort((a,b)=>(a.custom?0:+a.lvl)-(b.custom?0:+b.lvl)||hsh(a.w)-hsh(b.w));
-  return due.concat(fresh).slice(0,settings.count);
+  const due=shuffle(cards.filter(c=>c.seen&&c.due<=now));
+  const fresh=shuffle(cards.filter(c=>!c.seen));
+  return shuffle(due.concat(fresh).slice(0,settings.count));
 }
 function setupInfo(){
   const now=Date.now(),cards=allCards();
