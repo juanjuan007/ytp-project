@@ -8,7 +8,7 @@
 <meta name="description" content="An English study app for Chinese-speaking learners with two parts: vocabulary flashcards with spaced repetition and spelling practice, and an English essay checker that marks grammar and spelling errors with explanations in Traditional Chinese. White paper look with red-pen corrections and yellow highlighter cards. Similar to Anki-style flashcards plus a grammar checker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
 <header><div class="bar">
@@ -22,11 +22,10 @@
   <div class="grid">
     <div>
       <h1>背單字</h1>
-      <p class="sub">選範圍和數量，看完單字卡再測驗。錯的字會一直重練到全對。</p>
       <div class="stats">
-        <div class="stat"><b id="sDue">0</b><small>範圍內今天該複習</small></div>
+        <div class="stat"><b id="sDue">0</b><small>今天複習</small></div>
         <div class="stat"><b id="sWrong">0</b><small>錯題本</small></div>
-        <div class="stat"><b id="sMast">0</b><small>已熟練（30 天以上）</small></div>
+        <div class="stat"><b id="sMast">0</b><small>已熟練</small></div>
       </div>
       <div id="setup" class="deck">
         <div class="steps"><span class="on">1 範圍與數量</span><span>2 單字卡</span><span>3 測驗</span></div>
@@ -46,18 +45,7 @@
     </div>
     <aside>
       <div class="panel">
-        <h2>複習規則</h2>
-        <ul class="rules">
-          <li>一次都沒錯：依熟練度隔 1、2、4、7、15、30 天以上再出現</li>
-          <li>錯 1 次：3 天後再複習</li>
-          <li>錯 2 次：2 天後再複習</li>
-          <li>錯 3 次以上：明天再複習</li>
-        </ul>
-        <p class="note">每個錯過的字都會記到「錯題本」。</p>
-      </div>
-      <div class="panel">
         <h2>備份進度</h2>
-        <p class="note" style="margin-top:0">進度存在這台裝置的瀏覽器。換電腦前先匯出，到新電腦再匯入。</p>
         <div class="row"><button id="exp">匯出進度</button><label class="btnlike">匯入進度<input id="imp" type="file" accept=".json,application/json" hidden></label></div>
         <p class="note" id="bkMsg"></p>
       </div>
@@ -67,7 +55,6 @@
 
 <section id="wrong" hidden>
   <h1>錯題本</h1>
-  <p class="sub">練習時錯過的字都在這裡，依錯的次數排序。</p>
   <div class="row" style="margin-bottom:16px"><button class="pri" id="wbGo">用錯題本練習</button><select id="wbN" style="width:auto"><option value="10">最多錯的 10 個</option><option value="20">最多錯的 20 個</option><option value="0">全部</option></select><button id="wbClear">清空錯題本</button></div>
   <p class="note" id="wbMsg"></p>
   <div class="scroll"><table class="wt"><thead><tr><th>單字</th><th>意思</th><th>錯幾次</th><th>最近錯</th><th>下次複習</th><th></th></tr></thead><tbody id="wbRows"></tbody></table></div>
@@ -75,7 +62,6 @@
 
 <section id="words" hidden>
   <h1>我的單字</h1>
-  <p class="sub">把單字分成單元，例如課本的每一課。回到「背單字」可以勾選要練哪些單元。</p>
   <div class="wgrid">
     <aside class="panel">
       <h2>單元</h2>
@@ -83,7 +69,7 @@
       <div id="unitList" class="units"></div>
     </aside>
     <div>
-      <div id="unitEmpty" class="msg">先建立一個單元，再把單字加進去。</div>
+      <div id="unitEmpty" class="msg">還沒有單元</div>
       <div id="unitBody" hidden>
         <div class="row" style="justify-content:space-between;margin-bottom:12px">
           <div><h2 id="uTitle" style="font-size:28px;margin:0"></h2><span class="note" id="uCount"></span></div>
@@ -91,7 +77,6 @@
         </div>
         <div class="panel">
           <h2>加入單字</h2>
-          <p class="note" style="margin-top:0">每行一個，格式：<code>單字, 中文意思</code>。中文和例句可以留白，按「自動補意思與例句」填入（需要在設定貼上金鑰）。</p>
           <textarea id="addTxt" style="min-height:110px" placeholder="resilient, 有韌性的&#10;procrastinate, 拖延"></textarea>
           <div class="row" style="margin-top:10px">
             <button class="pri" id="addBtn">加入</button>
@@ -112,7 +97,6 @@
 
 <section id="essay" hidden>
   <h1>英文作文批改</h1>
-  <p class="sub">貼上作文，標出文法、拼字、用字錯誤，並用中文說明原因。</p>
   <div class="grid">
     <div>
       <div class="row" style="margin-bottom:10px">
@@ -143,20 +127,20 @@
 
 <div class="modal" id="keyModal" hidden><div>
 <h2>設定</h2>
-<p>改作文和「自動補意思與例句」需要一組 Anthropic API 金鑰。到 <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a> 建立後貼在下面。</p>
-<p class="note">金鑰只存在這台裝置的瀏覽器裡，不會上傳到 GitHub 或其他地方。批改一篇作文大約花費新台幣 1 到 3 元。不要在公用電腦上儲存金鑰。</p>
+<p>Anthropic API 金鑰（<a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">取得</a>）</p>
+<p class="note">只存在這台裝置。</p>
 <input id="keyIn" type="password" autocomplete="off" placeholder="sk-ant-...">
 <div class="row" style="justify-content:space-between;margin-top:12px"><button id="keyDel">清除金鑰</button><span class="row"><button id="keyNo">關閉</button><button class="pri" id="keyOk">儲存</button></span></div>
 <p class="note" id="keyMsg"></p>
 </div></div>
 <div class="modal" id="modal" hidden><div><h2 id="mT"></h2><p id="mB"></p><input id="mIn" hidden style="margin-bottom:12px"><div class="row" style="justify-content:flex-end"><button id="mNo">取消</button><button id="mOk" class="pri">確定</button></div></div></div>
 
-<script src="js/common.js?v=6"></script>
-<script src="js/ai.js?v=6"></script>
-<script src="js/vocab.js?v=6"></script>
-<script src="js/mywords.js?v=6"></script>
-<script src="js/wrongbook.js?v=6"></script>
-<script src="js/essay.js?v=6"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/common.js?v=7"></script>
+<script src="js/ai.js?v=7"></script>
+<script src="js/vocab.js?v=7"></script>
+<script src="js/mywords.js?v=7"></script>
+<script src="js/wrongbook.js?v=7"></script>
+<script src="js/essay.js?v=7"></script>
+<script src="js/app.js?v=7"></script>
 </body>
 </html>

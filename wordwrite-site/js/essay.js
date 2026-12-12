@@ -12,7 +12,7 @@ $('#check').onclick=async()=>{
   const t=$('#essayTxt').value.trim();
   if(t.split(/\s+/).length<5){$('#result').innerHTML='<div class="msg">請先貼上至少幾句英文。</div>';return}
   const b=$('#check');b.disabled=true;
-  $('#result').innerHTML='<div class="msg"><span class="spin"></span>批改中，約 10 到 30 秒…</div>';$('#marked').innerHTML='';
+  $('#result').innerHTML='<div class="msg"><span class="spin"></span>批改中…</div>';$('#marked').innerHTML='';
   const lvl=$('#lvl').value,topic=$('#topic').value.trim();
   const prompt=`You are a kind, precise English writing teacher for a ${LV[lvl]}. Correct the essay below.
 Rules:

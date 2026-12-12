@@ -14,7 +14,7 @@ function renderMine(){
   if(!units.find(u=>u.id===settings.curUnit))settings.curUnit=units[0]?.id||null;
   const cu=settings.curUnit;
   $('#unitList').innerHTML=units.length?units.map(u=>`<button class="unit${u.id===cu?' on':''}" data-u="${esc(u.id)}" ${u.id===cu?'aria-current="true"':''}><span>${esc(u.name)}</span><i>${unitWords(u.id).length}</i></button>`).join('')
-    :'<p class="note">還沒有單元。先在上面輸入名稱建立一個，例如「第一課」或「Unit 1」。</p>';
+    :'';
   $('#unitBody').hidden=!cu;
   $('#unitEmpty').hidden=!!cu;
   if(!cu)return;
@@ -35,7 +35,7 @@ function renderMine(){
       <td><b>${esc(v.w)}</b></td><td>${esc(v.pos)}</td><td>${esc(v.m)}</td><td>${esc(v.ex)}</td>
       <td>${v.seen?'第 '+(v.box||0)+' 級':'未學'}</td>
       <td><div class="row"><button class="ghost sm" data-act="edit">編輯</button><button class="ghost sm" data-act="del">刪除</button></div></td>
-    </tr>`).join(''):`<tr><td colspan="6" class="note">這個單元還沒有單字，從上面加入。</td></tr>`;
+    </tr>`).join(''):`<tr><td colspan="6" class="note">沒有單字</td></tr>`;
 }
 
 $('#unitAdd').onclick=()=>{

@@ -10,9 +10,9 @@ async function build(){
   const n=++buildN;
   const need=LEVELS.filter(l=>(settings.pick||[]).includes('L'+l)&&!WB.d[l]);
   if(need.length){
-    $('#setupInfo').textContent='載入字庫中…';$('#go').disabled=true;
+    $('#setupInfo').textContent='載入中…';$('#go').disabled=true;
     try{await Promise.all(need.map(l=>WB.load(l)))}
-    catch(e){$('#setupInfo').textContent='字庫載入失敗，請確認 js/bank 資料夾有上傳，然後重新整理。';return}
+    catch(e){$('#setupInfo').textContent='字庫載入失敗';return}
     if(n!==buildN)return;
   }
   stats();
@@ -36,9 +36,9 @@ function pickCards(){
 function setupInfo(){
   const now=Date.now(),cards=allCards();
   const due=cards.filter(c=>c.seen&&c.due<=now).length,fresh=cards.filter(c=>!c.seen).length;
-  $('#setupInfo').textContent=cards.length?`範圍內共 ${cards.length} 字：今天該複習 ${due} 個、還沒學過 ${fresh} 個。這輪會先出該複習的字，再補新字。`:'請先勾選至少一個範圍。';
+  $('#setupInfo').textContent=cards.length?`${cards.length} 字・複習 ${due}・新字 ${fresh}`:'請勾選範圍';
   $('#go').disabled=!cards.length||(!due&&!fresh);
-  if(cards.length&&!due&&!fresh)$('#setupInfo').textContent='這個範圍今天沒有要複習的字，也沒有新字了。可以換個範圍，或到錯題本練習。';
+  if(cards.length&&!due&&!fresh)$('#setupInfo').textContent='今天沒有要練的字';
 }
 
 /* ---------- 發音 ---------- */
@@ -54,7 +54,7 @@ function sensesHTML(c){
 }
 function exHTML(c,mask){
   const ex=(c.ex||[]).filter(e=>e[0]);
-  if(!ex.length)return mask?'':'<p class="note">這個字還沒有例句。</p>';
+  if(!ex.length)return mask?'':'';
   return `<div class="exs">${ex.map(([en,zh],i)=>`<p class="ex"><span class="en">${esc(en).replace(reW(c.w),m=>mask?'_____':'<b>'+m+'</b>')}</span>${zh?`<span class="zh">${esc(zh)}</span>`:''}${mask?'':`<button class="link" data-say="${i}">聽例句</button>`}</p>`).join('')}</div>`;
 }
 const headHTML=c=>`<div class="whead"><span class="word">${esc(c.w)}</span>${c.ph?`<span class="ph">/${esc(c.ph)}/</span>`:''}<span class="pos">${esc(c.pos||'')}</span><button class="link" data-sayw>發音</button></div>`;
@@ -63,7 +63,7 @@ function bindSay(c){
   document.querySelectorAll('#deck [data-sayw]').forEach(b=>b.onclick=()=>say(c.w));
 }
 const gloss=c=>{const s=(c.s||[]).find(x=>x[1]);return s?s[1].split('；').slice(0,2).join('；'):''};
-const steps=k=>`<div class="steps">${['1 範圍與數量','2 單字卡','3 測驗'].map((t,i)=>`<span class="${i+1===k?'on':''}">${t}</span>`).join('')}${sess&&sess.roundNo>1?`<span class="r">第 ${sess.roundNo} 輪・只練錯的字</span>`:''}</div>`;
+const steps=k=>`<div class="steps">${['1 範圍與數量','2 單字卡','3 測驗'].map((t,i)=>`<span class="${i+1===k?'on':''}">${t}</span>`).join('')}${sess&&sess.roundNo>1?`<span class="r">第 ${sess.roundNo} 輪</span>`:''}</div>`;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function show(which){$('#setup').hidden=which!=='setup';$('#deck').hidden=which==='setup';const d=$('#deck');d.classList.remove('ok','bad')}
 // 手機上換題時捲回卡片頂端
@@ -85,7 +85,7 @@ function renderCards(){
   const c=sess.round[sess.i],n=sess.round.length,d=$('#deck');
   d.innerHTML=steps(2)+`<div class="meta"><span>${esc(unitName(c.custom?c.unit:'L'+c.lvl))}${c.seen?'・複習':'・新字'}</span><span>${sess.i+1} / ${n}</span></div>`
     +headHTML(c)+sensesHTML(c)+exHTML(c)
-    +`<div class="row nav"><button id="cPrev" ${sess.i?'':'disabled'}>上一張</button>${sess.i<n-1?'<button class="pri" id="cNext">下一張</button>':'<button class="pri" id="cTest">開始測驗</button>'}<button class="link" id="cSkip">跳過單字卡，直接測驗</button><button class="link" id="cQuit">結束</button></div>`;
+    +`<div class="row nav"><button id="cPrev" ${sess.i?'':'disabled'}>上一張</button>${sess.i<n-1?'<button class="pri" id="cNext">下一張</button>':'<button class="pri" id="cTest">開始測驗</button>'}<button class="link" id="cSkip">跳過單字卡</button><button class="link" id="cQuit">結束</button></div>`;
   bindSay(c);
   $('#cPrev').onclick=()=>{sess.i--;renderCards()};
   if($('#cNext'))$('#cNext').onclick=()=>{sess.i++;renderCards()};
@@ -102,7 +102,7 @@ function renderQ(){
   const top=steps(3)+`<div class="meta"><span>${sess.mode==='spell'?'拼字':'選擇題'}</span><span>${sess.i+1} / ${n}</span></div>`;
   if(sess.mode==='spell'){
     d.innerHTML=top+sensesHTML(c)+exHTML(c,true)+`
-      <div class="spell row"><input id="sp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="拼出英文單字，按 Enter" style="flex:1 1 220px"><button class="pri" id="spGo">確認</button></div>
+      <div class="spell row"><input id="sp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="拼字" style="flex:1 1 220px"><button class="pri" id="spGo">確認</button></div>
       <div id="res"></div><div class="row nav"><button class="link" id="cQuit">結束</button></div>`;
     const go=()=>{const v=$('#sp').value.trim();if(!v||sess.answered)return;$('#sp').disabled=true;$('#spGo').hidden=true;answer(v.toLowerCase()===c.w.toLowerCase())};
     $('#spGo').onclick=go;$('#sp').onkeydown=e=>{if(e.key==='Enter'){e.stopPropagation();go()}};
@@ -134,7 +134,7 @@ function answer(ok){
   if(ok){if(!sess.roundWrong.includes(c))schedule(c,sess.wc[c.id]||0)}
   else{sess.wc[c.id]=(sess.wc[c.id]||0)+1;sess.roundWrong.push(c);markWrong(c)}
   $('#res').innerHTML=`<p class="verdict">${ok?'答對了':'答錯了'}</p>${headHTML(c)}${sensesHTML(c)}${exHTML(c)}
-    <div class="row"><button class="pri" id="qNext">${sess.i<sess.order.length-1?'下一題':'看結果'}（Enter）</button></div>`;
+    <div class="row"><button class="pri" id="qNext">${sess.i<sess.order.length-1?'下一題':'看結果'}</button></div>`;
   bindSay(c);say(c.w);
   $('#qNext').onclick=nextQ;setTimeout(()=>$('#qNext')?.focus(),0);
   stats();
@@ -150,16 +150,15 @@ function endRound(){
   const d=$('#deck'),w=sess.roundWrong;toTop();
   if(!w.length){
     const tot=Object.values(sess.wc).reduce((a,b)=>a+b,0);
-    d.innerHTML=steps(3)+`<div class="done"><p class="word">全部答對</p><p>這次共 ${sess.all.length} 個字，${sess.roundNo} 輪完成${tot?`，過程中錯了 ${Object.keys(sess.wc).length} 個字、共 ${tot} 次，已記到錯題本`:''}。</p>
-      ${tot?`<ul class="rules" style="text-align:start;max-width:420px;margin:0 auto 16px">${sess.all.filter(c=>sess.wc[c.id]).map(c=>`<li><b>${esc(c.w)}</b> 錯 ${sess.wc[c.id]} 次，${WRONG_DAYS(sess.wc[c.id])} 天後複習</li>`).join('')}</ul>`:''}
+    d.innerHTML=steps(3)+`<div class="done"><p class="word">全部答對</p><p>${sess.all.length} 字・${sess.roundNo} 輪</p>
+      ${tot?`<ul class="rules" style="text-align:start;max-width:420px;margin:0 auto 16px">${sess.all.filter(c=>sess.wc[c.id]).map(c=>`<li><b>${esc(c.w)}</b> ×${sess.wc[c.id]}</li>`).join('')}</ul>`:''}
       <div class="row" style="justify-content:center"><button class="pri" id="again">再練一輪新的</button><button id="back">回到選範圍</button></div></div>`;
     $('#again').onclick=()=>{sess=null;startSession(pickCards())};$('#back').onclick=quit;
     sess.phase='done';build();return;
   }
   sess.phase='roundEnd';
   d.innerHTML=steps(3)+`<div class="done"><p class="word">這輪錯了 ${w.length} 個</p><p>${w.map(c=>esc(c.w)).join('、')}</p>
-    <p class="note">接下來只練這些字，直到全部答對。</p>
-    <div class="row" style="justify-content:center"><button class="pri" id="rCards">先看單字卡</button><button id="rSkip">跳過單字卡，直接測驗</button></div></div>`;
+    <div class="row" style="justify-content:center"><button class="pri" id="rCards">先看單字卡</button><button id="rSkip">跳過單字卡</button></div></div>`;
   const nextRound=()=>{sess.round=w;sess.roundNo++};
   $('#rCards').onclick=()=>{nextRound();goCards()};
   $('#rSkip').onclick=()=>{nextRound();goTest()};
@@ -210,10 +209,9 @@ function renderPick(){
   const pick=new Set(settings.pick),now=Date.now();
   const lvDue={};for(const v of Object.values(P))if(v.lvl&&v.seen&&v.due<=now)lvDue[v.lvl]=(lvDue[v.lvl]||0)+1;
   const row=(id,n,due)=>`<label class="pick"><input type="checkbox" value="${esc(id)}" ${pick.has(id)?'checked':''}><span>${esc(unitName(id))}</span><i>${n} 字${due?'・該複習 '+due:''}</i></label>`;
-  $('#unitPick').innerHTML=`<p class="lbl">內建字庫（大考中心）</p><div class="row presets"><button class="sm" data-preset="4">4000 字（Level 1–4）</button><button class="sm" data-preset="6">7000 字（Level 1–6）</button></div>`
+  $('#unitPick').innerHTML=`<p class="lbl">內建字庫</p><div class="row presets"><button class="sm" data-preset="4">4000 字（Level 1–4）</button><button class="sm" data-preset="6">7000 字（Level 1–6）</button></div>`
     +LEVELS.map(l=>row('L'+l,LEVEL_N[l],lvDue[l])).join('')
-    +`<p class="lbl">我的單元</p>`
-    +(units.length?units.map(u=>{const ws=unitWords(u.id);return row(u.id,ws.length,ws.filter(v=>v.seen&&v.due<=now).length)}).join(''):'<p class="note">還沒有自己的單元。到「我的單字」建立。</p>');
+    +(units.length?`<p class="lbl">我的單元</p>`+units.map(u=>{const ws=unitWords(u.id);return row(u.id,ws.length,ws.filter(v=>v.seen&&v.due<=now).length)}).join(''):'');
 }
 function saveSettings(){saveLocal()}
 $('#unitPick').onclick=e=>{const b=e.target.closest('[data-preset]');if(!b)return;

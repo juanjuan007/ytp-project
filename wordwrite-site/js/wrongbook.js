@@ -6,7 +6,7 @@ function renderWrong(){
   const ws=wrongList();
   $('#wbGo').disabled=!ws.length;$('#wbClear').disabled=!ws.length;
   $('#wbRows').innerHTML=ws.length?ws.map(v=>`<tr data-id="${esc(v.id)}"><td><b>${esc(v.w||v.id.replace(/^[bc]-/,''))}</b></td><td>${esc(v.g||v.m||'')}</td><td>${v.wrong}</td><td>${esc(String(v.lastWrong||'').slice(5).replace('-','/'))}</td><td>${v.due&&v.due>Date.now()?fmtDay(v.due):'今天'}</td><td><button class="sm" data-rm>移出</button></td></tr>`).join('')
-    :'<tr><td colspan="6" class="note">目前沒有錯過的字。</td></tr>';
+    :'<tr><td colspan="6" class="note">沒有錯題</td></tr>';
 }
 // 把 P 裡的紀錄還原成完整的字卡（內建字要先載入對應的 Level 檔）
 async function cardsFor(list){
