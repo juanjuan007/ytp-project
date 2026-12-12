@@ -1,21 +1,24 @@
-// 文章剖析：貼上文章 → 剖析主旨、段落功能與段落之間的邏輯、語境中的字義、理解測驗 → 自動存成筆記。
-// 剖析用的提示詞（prompt）在這個檔案裡。筆記存在 localStorage 的 wordwrite.v1.notes。
+// 文章剖析：貼上文章 → 剖析主旨、段落功能與段落之間的邏輯、語境中的字義、理解測驗 → 自己決定要不要加入「文法筆記」。
+// 剖析用的提示詞（prompt）在這個檔案裡。文法筆記存在 localStorage 的 wordwrite.v1.notes，最近一次剖析（還沒加入筆記）存在 wordwrite.v1.readDraft。
 /* ---------- notes storage ---------- */
 const NKEY=LS+'.notes';
 let NOTES=[];
 try{NOTES=JSON.parse(localStorage.getItem(NKEY)||'[]')||[]}catch(e){NOTES=[]}
-function saveNotes(){try{localStorage.setItem(NKEY,JSON.stringify(NOTES))}catch(e){$('#rdMsg').textContent='儲存空間已滿，請刪掉一些筆記。'}}
+const DKEY=LS+'.readDraft';
+let DRAFT=null;try{DRAFT=JSON.parse(localStorage.getItem(DKEY)||'null')}catch(e){}
+function saveDraft(){try{DRAFT?localStorage.setItem(DKEY,JSON.stringify(DRAFT)):localStorage.removeItem(DKEY)}catch(e){}}
+function saveNotes(){try{localStorage.setItem(NKEY,JSON.stringify(NOTES))}catch(e){alert('儲存空間已滿，請刪掉一些筆記。')}}
 const paras=t=>t.replace(/\r/g,'').split(/\n\s*\n|\n/).map(x=>x.trim()).filter(Boolean);
 const sentences=p=>p.split(/(?<=[.!?]["”’]?)\s+(?=[A-Z"“‘])/);
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 
 /* ---------- input view ---------- */
-let sampleI=0,curNote=null;
+let sampleI=0;
 const rwc=()=>{const n=($('#rdTxt').value.match(/[A-Za-z']+/g)||[]).length;$('#rdWc').textContent=n?n+' 字':''};
 $('#rdTxt').oninput=rwc;
 $('#rdSample').onclick=()=>{const s=READ_SAMPLES[sampleI++%READ_SAMPLES.length];$('#rdTitle').value=s.t;$('#rdTxt').value=s.text;rwc()};
 function renderNotes(){
-  $('#noteList').innerHTML=NOTES.length?NOTES.map(n=>`<button class="noteItem" data-n="${esc(n.id)}"><b>${esc(n.t)}</b><span>${esc(n.d)}${n.r&&n.r.questions?.length?`・測驗 ${Object.keys(n.qa||{}).length?qScore(n)+' / '+n.r.questions.length:'未作答'}`:''}</span></button>`).join(''):'<p class="note">還沒有筆記</p>';
+  $('#noteList').innerHTML=NOTES.length?NOTES.map(n=>`<button class="noteItem" data-n="${esc(n.id)}"><b>${esc(n.t)}</b><span>${esc(n.d)}${n.r&&n.r.questions?.length?`・測驗 ${Object.keys(n.qa||{}).length?qScore(n)+' / '+n.r.questions.length:'未作答'}`:''}</span></button>`).join(''):'<p class="note">還沒有文法筆記</p>';
 }
 $('#noteList').onclick=e=>{const b=e.target.closest('[data-n]');if(b)openNote(b.dataset.n)};
 const qScore=n=>(n.r.questions||[]).filter(q=>q&&q.options).filter((q,i)=>n.qa&&n.qa[i]===q.answer).length;
@@ -48,16 +51,18 @@ Article:
 ${$('#rdTitle').value.trim()?'Title: '+$('#rdTitle').value.trim()+'\n':''}${numbered}`;
   try{
     const r=await askJSON(prompt);
-    const n={id:'n'+Date.now().toString(36),t:String(r.title||$('#rdTitle').value||'未命名文章'),d:today(),text:ps.join('\n\n'),r,my:'',qa:{}};
-    NOTES.unshift(n);saveNotes();renderNotes();$('#rdMsg').textContent='';
-    openNote(n.id);
+    DRAFT={id:'n'+Date.now().toString(36),t:String(r.title||$('#rdTitle').value||'未命名文章'),d:today(),text:ps.join('\n\n'),r,my:'',qa:{}};
+    saveDraft();syncLast();$('#rdMsg').textContent='';showDraft();
   }catch(e){$('#rdMsg').textContent=aiErr(e)}
   b.disabled=false;
 };
 
 /* ---------- note view ---------- */
-function openNote(id){
-  const n=NOTES.find(x=>x.id===id);if(!n)return;curNote=n;
+function openNote(id){const n=NOTES.find(x=>x.id===id);if(!n)return;$('#nList').hidden=true;$('#gOut').hidden=false;renderNote(n,true,$('#gOut'))}
+function showDraft(){if(!DRAFT)return;$('#rdIn').hidden=true;$('#rdOut').hidden=false;renderNote(DRAFT,false,$('#rdOut'))}
+function renderNote(n,saved,o){
+  ($('#rdOut')===o?$('#gOut'):$('#rdOut')).innerHTML='';
+  const inNotes=NOTES.some(x=>x.id===n.id);
   const r=n.r||{},ps=paras(n.text),P_=r.paragraphs||[],W=(r.words||[]).filter(w=>w&&w.text),C=(r.connectors||[]).filter(c=>c&&c.text),Q=(r.questions||[]).filter(q=>q&&q.options);
   const paraHTML=(p,i)=>{
     const sp=[];
@@ -78,8 +83,8 @@ function openNote(id){
   const qHTML=(q,i)=>{const a=n.qa[i];return `<div class="q" data-q="${i}"><p><b>${i+1}.</b> ${esc(q.q)} <span class="note">${esc(q.type||'')}</span></p>
     <div class="qopts">${q.options.map((o,j)=>`<button data-o="${j}" class="${a===undefined?'':j===q.answer?'ok':j===a?'bad':''}" ${a!==undefined?'disabled':''}>${'ABCD'[j]}　${esc(o)}</button>`).join('')}</div>
     ${a!==undefined?`<p class="qexp">${esc(q.explain||'')}</p>`:''}</div>`};
-  $('#rdIn').hidden=true;const o=$('#rdOut');o.hidden=false;
-  o.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:14px"><button id="rdBack">← 筆記列表</button><button id="rdDel">刪除</button></div>
+  const addBtn=`<button class="${inNotes?'':'pri'} addNote" ${inNotes?'disabled':''}>${inNotes?'已加入文法筆記':'加入文法筆記'}</button>`;
+  o.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:14px">${saved?'<button id="rdBack">← 文法筆記</button><button id="rdDel">刪除</button>':'<button id="rdBack">← 換一篇</button>'+addBtn}</div>
   <h2 class="atitle">${esc(n.t)}</h2><p class="note" style="margin-top:0">${esc(n.d)}</p>
   <div class="grid rgrid">
    <div>
@@ -96,11 +101,17 @@ function openNote(id){
   </div>
   <h3 class="h3">測驗 <span class="note" id="qScore"></span></h3>
   <div class="qs">${Q.map(qHTML).join('')}</div>
-  <h3 class="h3">我的筆記</h3>
-  <textarea id="myNote" style="min-height:140px">${esc(n.my||'')}</textarea>`;
+  ${saved?`<h3 class="h3">我的筆記</h3><textarea id="myNote" style="min-height:140px">${esc(n.my||'')}</textarea>`:`<div class="row" style="margin-top:24px">${addBtn}</div>`}`;
   const score=()=>{const k=Object.keys(n.qa).length;$('#qScore').textContent=k?`${qScore(n)} / ${Q.length}`:''};score();
-  $('#rdBack').onclick=closeNote;
-  $('#rdDel').onclick=()=>ask('刪除筆記',`確定刪除「${n.t}」？`,()=>{NOTES=NOTES.filter(x=>x.id!==n.id);saveNotes();renderNotes();closeNote()});
+  if(saved){
+    $('#rdBack').onclick=closeNote;
+    $('#rdDel').onclick=()=>ask('刪除筆記',`確定刪除「${n.t}」？`,()=>{NOTES=NOTES.filter(x=>x.id!==n.id);saveNotes();renderNotes();closeNote()});
+    let tm;$('#myNote').oninput=e=>{n.my=e.target.value;clearTimeout(tm);tm=setTimeout(saveNotes,400)};
+  }else{
+    $('#rdBack').onclick=()=>{$('#rdOut').hidden=true;$('#rdOut').innerHTML='';$('#rdIn').hidden=false;scrollTo(0,0)};
+    o.querySelectorAll('.addNote').forEach(b=>b.onclick=()=>{if(!NOTES.some(x=>x.id===n.id)){NOTES.unshift(n);saveNotes();renderNotes()}
+      o.querySelectorAll('.addNote').forEach(x=>{x.textContent='已加入文法筆記';x.disabled=true;x.classList.remove('pri')})});
+  }
   $('#rdSum').onclick=e=>{const on=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',on);$('#paper2').classList.toggle('nosum',!on)};
   $('#paper2').onclick=e=>{const b=e.target.closest('.cw');if(!b)return;const c=$('#wc'+b.dataset.w);if(!c)return;
     document.querySelectorAll('.wcard.on,.cw.on').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.wcard.inl').forEach(x=>x.remove());b.classList.add('on');
@@ -110,9 +121,10 @@ function openNote(id){
     let u=units.find(x=>x.name==='文章單字');if(!u)u=addUnit('文章單字');else{settings.curUnit=u.id}
     addItems([{w:String(w.lemma||w.text),m:String(w.here||''),pos:String(w.pos||''),ex:sentOf(w)}]);b.textContent='已加入';b.disabled=true};
   o.querySelector('.qs').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const qd=b.closest('.q'),i=+qd.dataset.q;if(n.qa[i]!==undefined)return;
-    n.qa[i]=+b.dataset.o;saveNotes();qd.outerHTML=qHTML(Q[i],i);score();renderNotes()};
-  let tm;$('#myNote').oninput=e=>{n.my=e.target.value;clearTimeout(tm);tm=setTimeout(saveNotes,400)};
+    n.qa[i]=+b.dataset.o;(saved||NOTES.some(x=>x.id===n.id))?saveNotes():saveDraft();qd.outerHTML=qHTML(Q[i],i);score();renderNotes()};
   scrollTo(0,0);
 }
-function closeNote(){curNote=null;$('#rdOut').hidden=true;$('#rdOut').innerHTML='';$('#rdIn').hidden=false;renderNotes()}
-renderNotes();
+function closeNote(){$('#gOut').hidden=true;$('#gOut').innerHTML='';$('#nList').hidden=false;renderNotes();scrollTo(0,0)}
+$('#rdLast').onclick=showDraft;
+const syncLast=()=>{$('#rdLast').hidden=!DRAFT};
+renderNotes();syncLast();

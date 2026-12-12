@@ -1,17 +1,18 @@
 // 頁面切換、AI 金鑰設定、備份匯出匯入，以及啟動。這個檔案要最後載入。
 /* ---------- routing ---------- */
-const VIEWS={vocab:'nv',words:'nw',wrong:'nb',read:'nr',essay:'ne'};
+const VIEWS={vocab:'nv',words:'nw',notes:'nb',read:'nr',essay:'ne'};
 function route(){
+  if(location.hash==='#wrong'){location.replace('#notes');return}
   const v=VIEWS[location.hash.slice(1)]?location.hash.slice(1):'vocab';
   for(const k in VIEWS){$('#'+k).hidden=k!==v;const a=$('#'+VIEWS[k]);if(k===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   if(v==='vocab'){renderPick();stats()}
-  if(v==='wrong')renderWrong();
+  if(v==='notes'){renderWrong();renderNotes()}
   scrollTo(0,0); // 網址的 #vocab 會讓瀏覽器捲到該區塊，捲回頂端讓頁首保持可見
 }
 addEventListener('hashchange',route);
 addEventListener('load',()=>scrollTo(0,0));
 saveLocal();syncSettings();renderMine();build();route();
-$('#syncNote').textContent='v9';
+$('#syncNote').textContent='v11';
 
 /* ---------- key ---------- */
 $('#keyBtn').onclick=e=>{e.preventDefault();$('#keyIn').value=getKey();$('#keyMsg').textContent=getKey()?'已儲存金鑰。':'尚未設定金鑰。';$('#keyModal').hidden=false;$('#keyIn').focus()};

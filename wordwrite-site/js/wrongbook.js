@@ -1,4 +1,4 @@
-// 錯題本：列出練習時錯過的字（P[id].wrong = 累積錯的次數），可以直接拿來練習。
+// 單字筆記（原本的錯題本）：列出練習時錯過的字（P[id].wrong = 累積錯的次數），可以直接拿來練習。
 const fmtDay=t=>{if(!t)return '';const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()};
 const wrongList=()=>Object.entries(P).filter(([,v])=>v.wrong>0).map(([id,v])=>({id,...v})).sort((a,b)=>b.wrong-a.wrong||String(b.lastWrong).localeCompare(String(a.lastWrong)));
 
@@ -34,7 +34,12 @@ $('#wbRows').onclick=e=>{
   if(P[id]){P[id]={...P[id],wrong:0};persist(id)}
   renderWrong();stats();
 };
-$('#wbClear').onclick=()=>ask('清空錯題本','確定把所有字移出錯題本？學習進度和複習日期不會改變。',()=>{
+$('#wbClear').onclick=()=>ask('清空單字筆記','確定把所有字移出單字筆記？學習進度和複習日期不會改變。',()=>{
   for(const id in P)if(P[id].wrong)P[id]={...P[id],wrong:0};
   saveLocal();renderWrong();stats();
 });
+
+/* ---------- 筆記分頁 ---------- */
+function noteTab(t){$('#tWord').setAttribute('aria-pressed',t==='w');$('#tGram').setAttribute('aria-pressed',t==='g');$('#pWord').hidden=t!=='w';$('#pGram').hidden=t!=='g';settings.noteTab=t;saveLocal()}
+$('#tWord').onclick=()=>noteTab('w');$('#tGram').onclick=()=>noteTab('g');
+noteTab(settings.noteTab==='g'?'g':'w');

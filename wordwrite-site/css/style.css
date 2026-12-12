@@ -242,5 +242,11 @@ ul.good{margin:0;padding-left:20px}
   .modal>div{max-width:none;border-width:1px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
 }
 @media(max-width:860px){.rgrid{grid-template-columns:minmax(0,1fr)}.rgrid>div:last-child{position:static;max-height:none}}
-#read h1{margin-bottom:16px}
+#read h1,#notes h1{margin-bottom:16px}
 .wcard.inl{margin:0 0 6px}
+.ntabs{max-width:320px;margin:0 0 20px}
+.cseg input{flex:1.3;border:1px solid var(--ink);border-left:0;text-align:center;padding:6px 4px;min-height:42px;-moz-appearance:textfield}
+.cseg input::-webkit-inner-spin-button,.cseg input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.cseg input.on{background:var(--ink);color:var(--bg)}
+.cseg input:focus{background:var(--bg);color:var(--ink)}
+.setrow{grid-template-columns:minmax(0,1fr)}

@@ -201,8 +201,8 @@ document.addEventListener('keydown',e=>{
 function syncSettings(){
   $('#mSpell').setAttribute('aria-pressed',settings.test==='spell');
   $('#mChoice').setAttribute('aria-pressed',settings.test==='choice');
-  $('#count').value=String(settings.count);
-  if(!$('#count').value){const o=document.createElement('option');o.textContent=settings.count;$('#count').appendChild(o);$('#count').value=String(settings.count)}
+  let hit=false;document.querySelectorAll('#countSeg [data-n]').forEach(b=>{const on=+b.dataset.n===settings.count;hit=hit||on;b.setAttribute('aria-pressed',on)});
+  $('#countIn').value=hit?'':settings.count;$('#countIn').classList.toggle('on',!hit);
   renderPick();
 }
 function renderPick(){
@@ -222,4 +222,7 @@ $('#pickAll').onclick=()=>{settings.pick=[...LEVELS.map(l=>'L'+l),...units.map(u
 $('#pickNone').onclick=()=>{settings.pick=[];saveSettings();renderPick();build()};
 $('#mSpell').onclick=()=>{settings.test='spell';syncSettings();saveSettings()};
 $('#mChoice').onclick=()=>{settings.test='choice';syncSettings();saveSettings()};
-$('#count').onchange=e=>{settings.count=+e.target.value||10;saveSettings();setupInfo()};
+const setCount=n=>{settings.count=Math.max(1,Math.min(500,Math.round(n)||10));saveSettings();syncSettings();setupInfo()};
+$('#countSeg').onclick=e=>{const b=e.target.closest('[data-n]');if(b)setCount(+b.dataset.n)};
+$('#countIn').onchange=e=>{if(e.target.value)setCount(+e.target.value)};
+$('#countIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}};

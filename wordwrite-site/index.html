@@ -8,12 +8,12 @@
 <meta name="description" content="An English study app for Chinese-speaking learners with two parts: vocabulary flashcards with spaced repetition and spelling practice, and an English essay checker that marks grammar and spelling errors with explanations in Traditional Chinese. White paper look with red-pen corrections and yellow highlighter cards. Similar to Anki-style flashcards plus a grammar checker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
 <header><div class="bar">
   <a class="logo" href="#vocab">Luca 好可愛</a>
-  <nav><a href="#vocab" id="nv">背單字</a><a href="#words" id="nw">我的單字</a><a href="#wrong" id="nb">錯題本</a><a href="#read" id="nr">文章剖析</a><a href="#essay" id="ne">改作文</a></nav>
+  <nav><a href="#vocab" id="nv">背單字</a><a href="#words" id="nw">我的單字</a><a href="#notes" id="nb">筆記</a><a href="#read" id="nr">文章剖析</a><a href="#essay" id="ne">改作文</a></nav>
   <a href="#" id="keyBtn" class="keyBtn">設定</a>
 </div></header>
 
@@ -24,7 +24,7 @@
       <h1>背單字</h1>
       <div class="stats">
         <div class="stat"><b id="sDue">0</b><small>今天複習</small></div>
-        <div class="stat"><b id="sWrong">0</b><small>錯題本</small></div>
+        <div class="stat"><b id="sWrong">0</b><small>單字筆記</small></div>
         <div class="stat"><b id="sMast">0</b><small>已熟練</small></div>
       </div>
       <div id="setup" class="deck">
@@ -32,7 +32,8 @@
         <div id="unitPick" class="picks"></div>
         <div class="row" style="margin-top:10px"><button class="sm" id="pickAll">全選</button><button class="sm" id="pickNone">全不選</button><a href="#words" class="more">管理我的單字 →</a></div>
         <div class="setrow">
-          <label>每輪數量<select id="count"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>50</option></select></label>
+          <div><span class="lbl" style="display:block;margin:0 0 4px">每輪數量</span>
+            <div class="seg cseg" role="group" aria-label="每輪數量" id="countSeg"><button data-n="5">5</button><button data-n="10">10</button><button data-n="20">20</button><button data-n="50">50</button><input id="countIn" type="number" min="1" max="500" inputmode="numeric" placeholder="自訂" aria-label="自訂數量"></div></div>
           <div><span class="lbl" style="display:block;margin:0 0 4px">測驗方式</span>
             <div class="seg" role="group" aria-label="測驗方式"><button id="mSpell" aria-pressed="false">拼字</button><button id="mChoice" aria-pressed="false">選擇題</button></div></div>
         </div>
@@ -52,11 +53,18 @@
   </div>
 </section>
 
-<section id="wrong" hidden>
-  <h1>錯題本</h1>
-  <div class="row" style="margin-bottom:16px"><button class="pri" id="wbGo">用錯題本練習</button><select id="wbN" style="width:auto"><option value="10">最多錯的 10 個</option><option value="20">最多錯的 20 個</option><option value="0">全部</option></select><button id="wbClear">清空錯題本</button></div>
-  <p class="note" id="wbMsg"></p>
-  <div class="scroll"><table class="wt"><thead><tr><th>單字</th><th>意思</th><th>錯幾次</th><th>最近錯</th><th>下次複習</th><th></th></tr></thead><tbody id="wbRows"></tbody></table></div>
+<section id="notes" hidden>
+  <h1>筆記</h1>
+  <div class="seg ntabs" role="group" aria-label="筆記"><button id="tWord" aria-pressed="true">單字筆記</button><button id="tGram" aria-pressed="false">文法筆記</button></div>
+  <div id="pWord">
+    <div class="row" style="margin-bottom:16px"><button class="pri" id="wbGo">練習</button><select id="wbN" style="width:auto"><option value="10">最多錯的 10 個</option><option value="20">最多錯的 20 個</option><option value="0">全部</option></select><button id="wbClear">清空</button></div>
+    <p class="note" id="wbMsg"></p>
+    <div class="scroll"><table class="wt"><thead><tr><th>單字</th><th>意思</th><th>錯幾次</th><th>最近錯</th><th>下次複習</th><th></th></tr></thead><tbody id="wbRows"></tbody></table></div>
+  </div>
+  <div id="pGram" hidden>
+    <div id="nList"><div id="noteList"></div></div>
+    <div id="gOut" hidden></div>
+  </div>
 </section>
 
 <section id="words" hidden>
@@ -103,11 +111,10 @@
         <textarea id="rdTxt" style="min-height:300px" placeholder="貼上英文文章…"></textarea>
         <div class="row" style="margin-top:10px;justify-content:space-between">
           <span class="note" id="rdWc"></span>
-          <div class="row"><button id="rdSample">範例文章</button><button class="pri" id="rdGo">開始剖析</button></div>
+          <div class="row"><button id="rdLast" hidden>上一篇結果</button><button id="rdSample">範例文章</button><button class="pri" id="rdGo">開始剖析</button></div>
         </div>
         <p class="note" id="rdMsg"></p>
       </div>
-      <aside><div class="panel"><h2>我的筆記</h2><div id="noteList"></div></div></aside>
     </div>
   </div>
   <div id="rdOut" hidden></div>
@@ -153,14 +160,14 @@
 </div></div>
 <div class="modal" id="modal" hidden><div><h2 id="mT"></h2><p id="mB"></p><input id="mIn" hidden style="margin-bottom:12px"><div class="row" style="justify-content:flex-end"><button id="mNo">取消</button><button id="mOk" class="pri">確定</button></div></div></div>
 
-<script src="js/common.js?v=9"></script>
-<script src="js/ai.js?v=9"></script>
-<script src="js/vocab.js?v=9"></script>
-<script src="js/mywords.js?v=9"></script>
-<script src="js/wrongbook.js?v=9"></script>
-<script src="js/essay.js?v=9"></script>
-<script src="js/samples.js?v=9"></script>
-<script src="js/read.js?v=9"></script>
-<script src="js/app.js?v=9"></script>
+<script src="js/common.js?v=11"></script>
+<script src="js/ai.js?v=11"></script>
+<script src="js/vocab.js?v=11"></script>
+<script src="js/mywords.js?v=11"></script>
+<script src="js/wrongbook.js?v=11"></script>
+<script src="js/essay.js?v=11"></script>
+<script src="js/samples.js?v=11"></script>
+<script src="js/read.js?v=11"></script>
+<script src="js/app.js?v=11"></script>
 </body>
 </html>
