@@ -25,7 +25,9 @@ $('#esList').onclick=e=>{
 
 /* ---------- 文法錯誤 ---------- */
 let gmType='全部';
-const allErrors=()=>ESSAYS.flatMap(es=>(es.r.errors||[]).map((x,i)=>({...x,es,i})).filter(x=>x.original&&!x.hide));
+// 只收文法類錯誤（拼字、用字屬於單字，不放進來）
+const isGrammar=e=>e.cat?e.cat==='文法句構':!/拼字|用字/.test(e.type||'');
+const allErrors=()=>ESSAYS.flatMap(es=>(es.r.errors||[]).map((x,i)=>({...x,es,i})).filter(x=>x.original&&!x.hide&&isGrammar(x)));
 function renderGrammar(){
   const all=allErrors(),cnt={};all.forEach(x=>{const t=x.type||'其他';cnt[t]=(cnt[t]||0)+1});
   const types=['全部',...Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])];if(!types.includes(gmType))gmType='全部';

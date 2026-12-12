@@ -70,9 +70,9 @@ function showResult(){
       ${es.length?`<div class="errs">${es.map(([e,i])=>errItem(e,i)).join('')}</div>`:(x.issues||[]).length?'':'<p class="note">沒有</p>'}
       <h3>可以改進</h3>${imp.length?`<ul class="good">${li(imp)}</ul>`:'<p class="note">—</p>'}</div>`};
   const tabsHTML=`<div class="btabs" role="tablist">${rub.map((x,k)=>{const n=errs.filter(e=>catOf(e)===x.item).length;return `<button role="tab" data-tab="${k}" aria-selected="${!k}"><span class="tn">${esc(x.item)}</span>${x.score!==undefined&&x.score!==null?`<span class="ts"><b>${esc(x.score)}</b>/5</span>`:n?`<span class="ts">${n}</span>`:''}</button>`}).join('')}</div>${rub.map(panel).join('')}`;
-  $('#marked').innerHTML=`<div class="tabs2"><button class="pri" id="vMark" aria-pressed="true">紅筆標註</button><button class="ghost" id="vFix">修改後全文</button><button class="ghost" id="copy">複製修改後全文</button><button class="ghost" id="toVocab">把用錯的字加入單字集</button></div>
-    <div class="paper" id="paper">${html}</div><p class="note" id="cpMsg"></p>
-    <div class="bmark">${tabsHTML}</div>`;
+  $('#marked').innerHTML=`<div class="bmark">${tabsHTML}</div>
+    <div class="tabs2"><button class="pri" id="vMark" aria-pressed="true">紅筆標註</button><button class="ghost" id="vFix">修改後全文</button><button class="ghost" id="copy">複製修改後全文</button><button class="ghost" id="toVocab">把用錯的字加入單字集</button></div>
+    <div class="paper" id="paper">${html}</div><p class="note" id="cpMsg"></p>`;
   const tab=k=>{document.querySelectorAll('.btabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==k));document.querySelectorAll('.bpanel').forEach(p=>p.hidden=p.dataset.p!=k)};
   document.querySelector('.btabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)tab(b.dataset.tab)};
   const paper=$('#paper');
