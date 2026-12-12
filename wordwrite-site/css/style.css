@@ -294,3 +294,4 @@ mark.err sup{color:var(--red)}
 .e s{color:var(--red);text-decoration-color:var(--red)}
 .e .c{color:var(--red)}
 .bmark{margin-top:28px;margin-bottom:8px}
+.btnlike.busy{opacity:.4;pointer-events:none}

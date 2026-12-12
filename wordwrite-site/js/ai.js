@@ -5,10 +5,11 @@ const getKey=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return ''}};
 // 依序嘗試：前一個模型不存在或今天的免費額度用完，就換下一個
 const MODELS=['gemini-3.6-flash','gemini-3.5-flash','gemini-3.5-flash-lite','gemini-2.5-flash'];
 let goodModel=null;
-async function callGemini(model,prompt,k){
+async function callGemini(model,prompt,k,json=true){
+  const parts=Array.isArray(prompt)?prompt:[{text:prompt}];
   const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{
     method:'POST',headers:{'content-type':'application/json','x-goog-api-key':k},
-    body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.4}})
+    body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:json?{responseMimeType:'application/json',temperature:0.4}:{temperature:0}})
   });
   let d=null;try{d=await r.json()}catch(e){}
   if(!r.ok){
@@ -24,6 +25,13 @@ async function callGemini(model,prompt,k){
   if(!c)throw {code:'api'};
   if(/SAFETY|PROHIBITED|BLOCKLIST|RECITATION/.test(c.finishReason||''))throw {code:'refusal'};
   return (c.content&&c.content.parts||[]).filter(p=>!p.thought&&p.text).map(p=>p.text).join('');
+}
+// 純文字回覆（例如把 PDF 轉成文字）
+async function askText(parts){
+  const k=getKey();if(!k)throw {code:'nokey'};
+  const list=goodModel?[goodModel,...MODELS.filter(m=>m!==goodModel)]:MODELS;let last=null;
+  for(const m of list){try{const t=await callGemini(m,parts,k,false);goodModel=m;return t}catch(e){last=e;if(e&&(e.code==='nomodel'||(e.code==='rate_limited'&&e.daily)))continue;throw e}}
+  throw last&&last.code==='nomodel'?{code:'api'}:last;
 }
 async function askJSON(prompt){
   const k=getKey();if(!k)throw {code:'nokey'};

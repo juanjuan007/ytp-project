@@ -18,7 +18,7 @@ function route(){
 addEventListener('hashchange',route);
 addEventListener('load',()=>scrollTo(0,0));
 saveLocal();syncSettings();renderMine();build();route();
-$('#syncNote').textContent='v17';
+$('#syncNote').textContent='v18';
 
 /* ---------- key ---------- */
 $('#keyOk').onclick=()=>{const v=$('#keyIn').value.trim();try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}$('#keyMsg').textContent=v?'已儲存':'已清除'};
