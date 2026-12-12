@@ -1,11 +1,9 @@
 // 改作文：送出批改、顯示紅筆標註與錯誤清單。批改的提示詞（prompt）在這個檔案裡。
 /* ---------- essay ---------- */
-const SAMPLE=`Last summer, I go to Kenting with my family. It was the most happiest trip in my life. We swimmed in the sea and eat many delicious seafood. In the night, we walk on the beach and seen many stars in the sky. I think travel can let us relax and learn many new things. Although the weather was very hot, but we still had a great time. I hope I can went there again next year.`;
 const wc=()=>{const n=($('#essayTxt').value.match(/[A-Za-z']+/g)||[]).length;$('#wc').textContent=n+' 字'};
 $('#essayTxt').oninput=()=>{wc();try{localStorage.setItem(LS+'.draft',$('#essayTxt').value)}catch(e){}};
 try{$('#essayTxt').value=localStorage.getItem(LS+'.draft')||''}catch(e){}
 wc();
-$('#sample').onclick=()=>{$('#essayTxt').value=SAMPLE;$('#topic').value='An Unforgettable Trip';wc()};
 const LV={junior:'Taiwanese junior-high student (CEFR A2)',senior:'Taiwanese senior-high student preparing for the GSAT English writing section (CEFR B1-B2)',adult:'university student / TOEIC or IELTS learner (CEFR B2-C1)'};
 let result=null,text0='',curTitle='';
 $('#check').onclick=async()=>{

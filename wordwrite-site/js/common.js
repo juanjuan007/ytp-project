@@ -18,7 +18,7 @@ const WB={d:{},wait:{},
   load(l){return new Promise((res,rej)=>{
     if(this.d[l])return res();
     const first=!this.wait[l];(this.wait[l]=this.wait[l]||[]).push([res,rej]);if(!first)return;
-    const sc=document.createElement('script');sc.src='js/bank/level'+l+'.js?v=16';
+    const sc=document.createElement('script');sc.src='js/bank/level'+l+'.js?v=17';
     sc.onerror=()=>{(this.wait[l]||[]).forEach(f=>f[1]());delete this.wait[l];sc.remove()};
     document.head.appendChild(sc);
   })}};
