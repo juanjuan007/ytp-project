@@ -50,7 +50,7 @@ function showResult(){
     ${r.tips?.length?`<h2 style="margin-top:12px">下次可以加強</h2><ul class="good">${li(r.tips)}</ul>`:''}
     <h2 style="margin-top:16px">錯誤清單</h2>
     <div class="errs">${errs.map((e,i)=>`<div class="e" data-i="${i}" tabindex="0"><div class="t">${i+1}・${esc(e.type||'')}</div><s>${esc(e.original)}</s> → <span class="c">${esc(e.correction)}</span><div>${esc(e.explanation||'')}</div></div>`).join('')||'<p>沒有找到錯誤，寫得很好！</p>'}</div>`;
-  $('#marked').innerHTML=`<div class="tabs2"><button class="pri" id="vMark" aria-pressed="true">紅筆標註</button><button class="ghost" id="vFix">修改後全文</button><button class="ghost" id="copy">複製修改後全文</button><button class="ghost" id="toVocab">把用錯的字加入單字本</button></div>
+  $('#marked').innerHTML=`<div class="tabs2"><button class="pri" id="vMark" aria-pressed="true">紅筆標註</button><button class="ghost" id="vFix">修改後全文</button><button class="ghost" id="copy">複製修改後全文</button><button class="ghost" id="toVocab">把用錯的字加入「作文錯字」單元</button></div>
     <div class="paper" id="paper">${html}</div><p class="note" id="cpMsg"></p>`;
   const paper=$('#paper');
   $('#vMark').onclick=()=>{paper.innerHTML=html;$('#vMark').className='pri';$('#vFix').className='ghost'};
@@ -59,7 +59,7 @@ function showResult(){
   $('#toVocab').onclick=()=>{
     const ws=[...new Set(errs.filter(e=>/拼字|用字/.test(e.type||'')).map(e=>(String(e.correction).match(/[A-Za-z][A-Za-z\-']+/g)||[]).sort((a,b)=>b.length-a.length)[0]).filter(Boolean))];
     if(!ws.length){$('#cpMsg').textContent='這篇沒有拼字或用字錯誤可以加入。';return}
-    $('#addTxt').value=ws.join('\n');location.hash='vocab';$('#aiFill').click();
+    let u=units.find(x=>x.name==='作文錯字');if(!u){u=addUnit('作文錯字')}openUnit(u.id);$('#addTxt').value=ws.join('\n');location.hash='words';$('#aiFill').click();
   };
   const hl=i=>{document.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));document.querySelectorAll(`[data-i="${i}"]`).forEach(x=>x.classList.add('on'))};
   document.querySelectorAll('.e').forEach(x=>{x.onclick=()=>{hl(x.dataset.i);paper.querySelector(`mark[data-i="${x.dataset.i}"]`)?.scrollIntoView({block:'center',behavior:'smooth'})};x.onkeydown=e=>{if(e.key==='Enter')x.click()}});

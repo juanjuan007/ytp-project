@@ -12,7 +12,7 @@
 <body>
 <header><div class="bar">
   <div class="logo">Word<span>×</span>Write <span style="font-size:16px;font-weight:500;opacity:.85">背單字・改作文</span></div>
-  <nav><a href="#vocab" id="nv">背單字</a><a href="#essay" id="ne">改作文</a><a href="#" id="keyBtn">AI 設定</a></nav>
+  <nav><a href="#vocab" id="nv">背單字</a><a href="#words" id="nw">我的單字</a><a href="#essay" id="ne">改作文</a><a href="#" id="keyBtn">AI 設定</a></nav>
 </div></header>
 
 <main>
@@ -36,25 +36,13 @@
           <button id="mFlip" aria-pressed="true">閃卡</button>
           <button id="mSpell" aria-pressed="false">看中文拼字</button>
         </div>
-        <h2 style="margin-top:16px">字庫</h2>
-        <select id="deckSel">
-          <option value="all">全部（內建＋我的單字）</option>
-          <option value="core">內建：高中進階字彙</option>
-          <option value="mine">我的單字</option>
-        </select>
         <label style="display:block;margin-top:12px">每天新字數量
           <input id="newPer" type="number" min="0" max="100" value="10" inputmode="numeric"></label>
       </div>
       <div class="panel">
-        <h2>加入我的單字</h2>
-        <p class="note" style="margin-top:0">每行一個，格式：<code>單字, 中文意思</code>（例句可省略，AI 可幫你補）。</p>
-        <textarea id="addTxt" style="min-height:110px" placeholder="resilient, 有韌性的&#10;procrastinate, 拖延"></textarea>
-        <div class="row" style="margin-top:10px">
-          <button class="pri" id="addBtn">加入</button>
-          <button class="ghost" id="aiFill" title="用 AI 補上中文、詞性與例句">AI 補意思與例句</button>
-        </div>
-        <p class="note" id="addMsg"></p>
-        <div class="list" id="mineList"></div>
+        <h2>要練習的單元</h2>
+        <div id="unitPick" class="picks"></div>
+        <div class="row" style="margin-top:10px"><button class="ghost sm" id="pickAll">全選</button><button class="ghost sm" id="pickNone">全不選</button><a href="#words" class="more">管理我的單字 →</a></div>
       </div>
       <div class="panel">
         <h2>備份進度</h2>
@@ -63,6 +51,43 @@
         <p class="note" id="bkMsg"></p>
       </div>
     </aside>
+  </div>
+</section>
+
+<section id="words" hidden>
+  <h1>我的單字</h1>
+  <p class="sub">把單字分成單元，例如課本的每一課。回到「背單字」可以勾選要練哪些單元。</p>
+  <div class="wgrid">
+    <aside class="panel">
+      <h2>單元</h2>
+      <div class="row"><input id="unitName" placeholder="新單元名稱，例如 第一課" style="flex:1 1 140px"><button class="pri" id="unitAdd">建立</button></div>
+      <div id="unitList" class="units"></div>
+    </aside>
+    <div>
+      <div id="unitEmpty" class="msg">先在左邊建立一個單元，再把單字加進去。</div>
+      <div id="unitBody" hidden>
+        <div class="row" style="justify-content:space-between;margin-bottom:12px">
+          <div><h2 id="uTitle" style="font-size:28px;margin:0"></h2><span class="note" id="uCount"></span></div>
+          <div class="row"><button class="pri" id="uPractice">只練這個單元</button><button class="ghost" id="uRename">改名</button><button class="ghost" id="uDel">刪除單元</button></div>
+        </div>
+        <div class="panel">
+          <h2>加入單字</h2>
+          <p class="note" style="margin-top:0">每行一個，格式：<code>單字, 中文意思</code>。中文和例句可以留白，按「AI 補意思與例句」自動填。</p>
+          <textarea id="addTxt" style="min-height:110px" placeholder="resilient, 有韌性的&#10;procrastinate, 拖延"></textarea>
+          <div class="row" style="margin-top:10px">
+            <button class="pri" id="addBtn">加入</button>
+            <button class="ghost" id="aiFill" title="用 AI 補上中文、詞性與例句">AI 補意思與例句</button>
+          </div>
+          <p class="note" id="addMsg"></p>
+        </div>
+        <div class="scroll">
+          <table class="wt stack">
+            <thead><tr><th>單字</th><th>詞性</th><th>中文</th><th>例句</th><th>進度</th><th></th></tr></thead>
+            <tbody id="wordRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -105,12 +130,13 @@
 <div class="row" style="justify-content:space-between;margin-top:12px"><button class="ghost" id="keyDel">清除金鑰</button><span class="row"><button class="ghost" id="keyNo">關閉</button><button class="pri" id="keyOk">儲存</button></span></div>
 <p class="note" id="keyMsg"></p>
 </div></div>
-<div class="modal" id="modal" hidden><div><h2 id="mT"></h2><p id="mB"></p><div class="row" style="justify-content:flex-end"><button id="mNo" class="ghost">取消</button><button id="mOk" class="pri">確定</button></div></div></div>
+<div class="modal" id="modal" hidden><div><h2 id="mT"></h2><p id="mB"></p><input id="mIn" hidden style="margin-bottom:12px"><div class="row" style="justify-content:flex-end"><button id="mNo" class="ghost">取消</button><button id="mOk" class="pri">確定</button></div></div></div>
 
 <script src="js/words.js"></script>
 <script src="js/common.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/vocab.js"></script>
+<script src="js/mywords.js"></script>
 <script src="js/essay.js"></script>
 <script src="js/app.js"></script>
 </body>

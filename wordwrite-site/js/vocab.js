@@ -1,4 +1,4 @@
-// 背單字：排程（間隔複習）、閃卡／拼字畫面、設定、我的單字。複習間隔在 common.js 的 IV。
+// 背單字：排程（間隔複習）、閃卡／拼字畫面、選擇要練的單元。複習間隔在 common.js 的 IV。
 /* ---------- queue ---------- */
 let queue=[],cur=null,flipped=false,again=[];
 function build(){
@@ -7,7 +7,7 @@ function build(){
   const left=Math.max(0,settings.newPer-newToday());
   const fresh=cards.filter(c=>!c.seen).slice(0,left);
   queue=due.concat(fresh);again=[];
-  stats();next();
+  stats();next();if($('#unitPick'))renderPick();
 }
 function stats(){
   const now=Date.now(),cards=allCards();
@@ -40,12 +40,12 @@ async function say(t){
 function render(){
   const d=$('#deck');
   if(!cur){
-    d.innerHTML=`<div class="done"><div class="word" style="font-size:40px">今天完成了！</div><p class="mean" style="font-size:20px">沒有待複習的字。明天再來，或在右邊調高新字數量、加入自己的單字。</p></div>`;
+    d.innerHTML=`<div class="done"><div class="word" style="font-size:40px">今天完成了！</div><p class="mean" style="font-size:20px">沒有待複習的字。明天再來，或在右邊多勾幾個單元、調高新字數量。</p></div>`;
     return;
   }
   const left=queue.length+again.length+1;
   const tag=cur.seen?'複習':'新字';
-  const meta=`<div class="meta"><span>${tag}${cur.custom?'・我的單字':''}</span><span>剩 ${left} 張</span></div>`;
+  const meta=`<div class="meta"><span>${tag}・${esc(unitName(cur.custom?cur.unit:'core'))}</span><span>剩 ${left} 張</span></div>`;
   const exMask=cur.ex?esc(cur.ex).replace(new RegExp('\\b'+cur.w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\w*','ig'),'_____'):'';
   if(settings.mode==='spell'){
     d.innerHTML=meta+`<div class="mean">${esc(cur.m)} <span class="pos">${esc(cur.pos||'')}</span></div>
@@ -75,7 +75,7 @@ function render(){
   else $('#flip').onclick=()=>{flipped=true;render()};
 }
 document.addEventListener('keydown',e=>{
-  if(location.hash==='#essay'||settings.mode!=='flip'||!cur)return;
+  if((location.hash&&location.hash!=='#vocab')||settings.mode!=='flip'||!cur)return;
   if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
   if(e.key===' '&&!flipped){e.preventDefault();flipped=true;render()}
   else if(flipped&&['1','2','3'].includes(e.key))rate(+e.key-1);
@@ -85,34 +85,20 @@ document.addEventListener('keydown',e=>{
 function syncSettings(){
   $('#mFlip').setAttribute('aria-pressed',settings.mode==='flip');
   $('#mSpell').setAttribute('aria-pressed',settings.mode==='spell');
-  $('#deckSel').value=settings.deck;$('#newPer').value=settings.newPer;
+  $('#newPer').value=settings.newPer;
+  renderPick();
+}
+function renderPick(){
+  const pick=new Set(settings.pick),now=Date.now();
+  const rows=[{id:'core',n:core.length,due:core.filter(c=>{const v=P[c.id];return v&&v.seen&&v.due<=now}).length}]
+    .concat(units.map(u=>{const ws=unitWords(u.id);return {id:u.id,n:ws.length,due:ws.filter(v=>v.seen&&v.due<=now).length}}));
+  $('#unitPick').innerHTML=rows.map(r=>`<label class="pick"><input type="checkbox" value="${esc(r.id)}" ${pick.has(r.id)?'checked':''}><span>${esc(unitName(r.id))}</span><i>${r.n} 字${r.due?'・待複習 '+r.due:''}</i></label>`).join('')
+    +(units.length?'':'<p class="note">還沒有自己的單元。到「我的單字」建立單元並加入單字。</p>');
 }
 function saveSettings(){saveLocal()}
 $('#mFlip').onclick=()=>{settings.mode='flip';syncSettings();saveSettings();render()};
 $('#mSpell').onclick=()=>{settings.mode='spell';syncSettings();saveSettings();render()};
-$('#deckSel').onchange=e=>{settings.deck=e.target.value;saveSettings();build()};
+$('#unitPick').onchange=()=>{settings.pick=[...document.querySelectorAll('#unitPick input:checked')].map(x=>x.value);saveSettings();build()};
+$('#pickAll').onclick=()=>{settings.pick=['core',...units.map(u=>u.id)];saveSettings();renderPick();build()};
+$('#pickNone').onclick=()=>{settings.pick=[];saveSettings();renderPick();build()};
 $('#newPer').onchange=e=>{settings.newPer=Math.max(0,Math.min(100,+e.target.value||0));saveSettings();build()};
-
-/* ---------- my words ---------- */
-function mineList(){
-  const m=Object.entries(P).filter(([,v])=>v.custom).sort((a,b)=>a[1].w.localeCompare(b[1].w));
-  $('#mineList').innerHTML=m.length?m.map(([id,v])=>`<div><span><b>${esc(v.w)}</b> ${esc(v.m)}</span><span><i>${v.seen?'第 '+(v.box||0)+' 級':'未學'}</i> <button class="ghost" data-del="${esc(id)}" style="min-height:32px;padding:2px 10px">刪除</button></span></div>`).join(''):'<p class="note">還沒有自己的單字。</p>';
-}
-$('#mineList').onclick=e=>{
-  const id=e.target.dataset?.del;if(!id)return;
-  ask('刪除單字',`確定刪除「${P[id]?.w}」和它的學習紀錄？`,()=>{delete P[id];persist(id);mineList();build()});
-};
-function parseLines(){
-  return $('#addTxt').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
-    const [w,...rest]=l.split(/[,，\t]/);return {w:w.trim(),m:rest.join('，').trim()};
-  }).filter(x=>/^[A-Za-z][A-Za-z '\-]*$/.test(x.w));
-}
-function addItems(items){
-  let n=0;
-  for(const it of items){const id='c-'+slug(it.w);if(P[id])continue;
-    P[id]={w:it.w,m:it.m||'（未填意思）',pos:it.pos||'',ex:it.ex||'',custom:true,seen:false,box:0,due:0};persist(id);n++}
-  $('#addMsg').textContent=n?`已加入 ${n} 個單字。`:'沒有新的單字（可能已在清單中或格式不對）。';
-  if(n){$('#addTxt').value='';mineList();build()}
-}
-$('#addBtn').onclick=()=>addItems(parseLines());
-
