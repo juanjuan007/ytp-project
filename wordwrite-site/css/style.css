@@ -23,6 +23,8 @@ button.link{min-height:0;border:0;padding:0;background:none;text-decoration:unde
 button.link:hover{color:var(--ink);background:none}
 button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+:focus:not(:focus-visible){outline:none}
+button:focus-visible,.btnlike:focus-within{outline-offset:-5px}
 input,textarea,select{font-size:16px;border:1px solid var(--line);border-radius:0;background:var(--bg);padding:9px 11px;width:100%}
 input:focus,textarea:focus,select:focus{border-color:var(--ink);outline:none}
 textarea{min-height:340px;line-height:1.7;resize:vertical}

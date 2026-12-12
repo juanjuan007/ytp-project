@@ -11,7 +11,7 @@ function route(){
 addEventListener('hashchange',route);
 addEventListener('load',()=>scrollTo(0,0));
 saveLocal();syncSettings();renderMine();build();route();
-$('#syncNote').textContent='進度自動存在這台裝置的瀏覽器。';
+$('#syncNote').textContent='進度自動存在這台裝置的瀏覽器。（版本 v6）';
 
 /* ---------- key ---------- */
 $('#keyBtn').onclick=e=>{e.preventDefault();$('#keyIn').value=getKey();$('#keyMsg').textContent=getKey()?'已儲存金鑰。':'尚未設定金鑰。';$('#keyModal').hidden=false;$('#keyIn').focus()};
