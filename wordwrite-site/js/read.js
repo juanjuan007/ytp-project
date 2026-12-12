@@ -16,6 +16,17 @@ const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 let sampleI=0;
 const rwc=()=>{const n=($('#rdTxt').value.match(/[A-Za-z']+/g)||[]).length;$('#rdWc').textContent=n?n+' 字':''};
 $('#rdTxt').oninput=rwc;
+$('#rdPdf').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){$('#rdMsg').textContent='請選擇 PDF 檔';return}
+  if(f.size>15*1024*1024){$('#rdMsg').textContent='檔案太大（上限 15 MB）';return}
+  $('#rdPdfBtn').classList.add('busy');$('#rdMsg').innerHTML='<span class="spin"></span>讀取 PDF 中…';
+  try{const r=await readPdf(f);if(!r.text)throw {code:'api'};
+    if(r.title&&!$('#rdTitle').value.trim())$('#rdTitle').value=r.title;
+    $('#rdTxt').value=r.text;rwc();$('#rdMsg').textContent=''}
+  catch(err){$('#rdMsg').textContent=aiErr(err)}
+  $('#rdPdfBtn').classList.remove('busy');
+};
 $('#rdSample').onclick=()=>{const s=READ_SAMPLES[sampleI++%READ_SAMPLES.length];$('#rdTitle').value=s.t;$('#rdTxt').value=s.text;rwc()};
 function renderNotes(){
   $('#noteList').innerHTML=NOTES.length?NOTES.map(n=>`<button class="noteItem" data-n="${esc(n.id)}"><b>${esc(n.t)}</b><span>${esc(n.d)}${n.r&&n.r.questions?.length?`・測驗 ${Object.keys(n.qa||{}).length?qScore(n)+' / '+n.r.questions.length:'未作答'}`:''}</span></button>`).join(''):'<p class="note">還沒有文章</p>';

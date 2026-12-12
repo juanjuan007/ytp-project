@@ -5,13 +5,16 @@ const getKey=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return ''}};
 // 依序嘗試：前一個模型不存在或今天的免費額度用完，就換下一個
 const MODELS=['gemini-3.6-flash','gemini-3.5-flash','gemini-3.5-flash-lite','gemini-2.5-flash'];
 let goodModel=null;
-async function callGemini(model,prompt,k,json=true){
+async function callGemini(model,prompt,k,json=true,timeout=0){
   const parts=Array.isArray(prompt)?prompt:[{text:prompt}];
-  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{
-    method:'POST',headers:{'content-type':'application/json','x-goog-api-key':k},
+  const ac=new AbortController(),tm=timeout?setTimeout(()=>ac.abort(),timeout):0;
+  let r;
+  try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{
+    method:'POST',signal:ac.signal,headers:{'content-type':'application/json','x-goog-api-key':k},
     body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:json?{responseMimeType:'application/json',temperature:0.4}:{temperature:0}})
-  });
+  })}catch(e){clearTimeout(tm);throw e&&e.name==='AbortError'?{code:'timeout'}:{code:'api'}}
   let d=null;try{d=await r.json()}catch(e){}
+  clearTimeout(tm);
   if(!r.ok){
     const er=d&&d.error||{},why=JSON.stringify(er.details||'')+' '+(er.message||'');
     if(/API_KEY_INVALID|API key not valid|API_KEY/i.test(why)||r.status===401||r.status===403)throw {code:'badkey'};
@@ -33,18 +36,19 @@ async function askText(parts){
   for(const m of list){try{const t=await callGemini(m,parts,k,false);goodModel=m;return t}catch(e){last=e;if(e&&(e.code==='nomodel'||(e.code==='rate_limited'&&e.daily)))continue;throw e}}
   throw last&&last.code==='nomodel'?{code:'api'}:last;
 }
-async function askJSON(prompt){
+// opt.timeout：單一模型超過這個毫秒數沒回應，就改用下一個模型（讀 PDF 時用，避免偶爾卡很久）
+async function askJSON(prompt,opt={}){
   const k=getKey();if(!k)throw {code:'nokey'};
   const list=goodModel?[goodModel,...MODELS.filter(m=>m!==goodModel)]:MODELS;
   let last=null;
   for(const m of list){
     try{
-      const t=await callGemini(m,prompt,k);goodModel=m;
+      const t=await callGemini(m,prompt,k,true,opt.timeout||0);goodModel=m;
       const i=t.indexOf('{'),j=t.lastIndexOf('}');
       return JSON.parse(t.slice(i,j+1));
     }catch(e){
       last=e;
-      if(e&&e.code==='nomodel')continue;
+      if(e&&(e.code==='nomodel'||e.code==='timeout'))continue;
       if(e&&e.code==='rate_limited'&&e.daily)continue;
       if(e instanceof SyntaxError){last={code:'api'};continue}
       throw e;
@@ -52,7 +56,7 @@ async function askJSON(prompt){
   }
   throw last&&last.code==='nomodel'?{code:'api'}:last;
 }
-const aiErr=e=>({nokey:'請先到「設定」貼上 Gemini API 金鑰。',badkey:'API 金鑰不正確，請到「設定」重新貼上。',rate_limited:'使用太頻繁或今天的免費額度用完了，請稍等一分鐘或明天再試。',billing:'這組金鑰的專案需要先在 Google AI Studio 設定帳單。',refusal:'這段內容無法處理。'})[e&&e.code]||'這次沒有回應成功，請再試一次。';
+const aiErr=e=>({nokey:'請先到「設定」貼上 Gemini API 金鑰。',badkey:'API 金鑰不正確，請到「設定」重新貼上。',rate_limited:'使用太頻繁或今天的免費額度用完了，請稍等一分鐘或明天再試。',billing:'這組金鑰的專案需要先在 Google AI Studio 設定帳單。',refusal:'這段內容無法處理。',timeout:'等太久沒有回應，請再試一次。'})[e&&e.code]||'這次沒有回應成功，請再試一次。';
 
 $('#aiFill').onclick=async()=>{
   const items=parseLines();
