@@ -22,7 +22,7 @@ pre{background:#f5f5f5;padding:10px;white-space:pre-wrap;font-size:13px;max-heig
 </style>
 </head>
 <body>
-<h1>PDF 解析測速：本機 pdf.js vs Gemini <small style="font-size:14px;color:#777">v23</small></h1>
+<h1>PDF 解析測速：本機 pdf.js vs Gemini <small style="font-size:14px;color:#777">v24</small></h1>
 <div class="row">
   <label>Gemini 金鑰 <input id="key" type="password" placeholder="留空則使用網站「設定」裡存的金鑰" size="34"></label>
   <label>本機次數 <input id="nLocal" type="number" value="10" min="1" max="50" style="width:60px"></label>
@@ -39,7 +39,7 @@ pre{background:#f5f5f5;padding:10px;white-space:pre-wrap;font-size:13px;max-heig
 
 <script>
 // 這頁不在網站選單裡，只用來量測。金鑰只用在這頁的請求，不會被儲存。
-const LS='wordwrite.v1',BV='23'; // 版本：每次更新都改，避免瀏覽器用到舊的測試檔
+const LS='wordwrite.v1',BV='24'; // 版本：每次更新都改，避免瀏覽器用到舊的測試檔
 const FILES=['typed-1page.pdf','typed-2page.pdf','magazine-2col.pdf','handwritten.pdf'];
 const MODELS=['gemini-3.6-flash','gemini-3.5-flash','gemini-3.5-flash-lite','gemini-2.5-flash'];
 // 與網站相同的提示詞（TRANSCRIBE 定義在 js/pdfparse.js）
@@ -107,6 +107,6 @@ async function go(withAI){
 $('#goLocal').onclick=()=>go(false);$('#goAll').onclick=()=>go(true);
 $('#copy').onclick=()=>{const t=[...document.querySelectorAll('table tr')].map(tr=>[...tr.children].map(c=>c.textContent).join('\t')).join('\n')+'\n\n'+$('#log').textContent+'\n'+navigator.userAgent;navigator.clipboard.writeText(t).then(()=>log('已複製，可以直接貼給我'))};
 </script>
-<script src="js/pdfparse.js?v=23"></script>
+<script src="js/pdfparse.js?v=24"></script>
 </body>
 </html>

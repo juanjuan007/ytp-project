@@ -1,6 +1,5 @@
 // 背單字：選範圍與數量 → 單字卡（可跳過）→ 拼字或選擇題 → 只重練錯的字直到全對。
-// 複習間隔：一次都沒錯照 common.js 的 IV 往後推；錯 1 次 3 天、錯 2 次 2 天、錯 3 次以上明天。
-const WRONG_DAYS=n=>n>=3?1:n===2?2:3;
+// 複習間隔：全對往上一級（1、2、4、7、15、30 天）；這輪有錯就回到第 1 級（明天）。
 
 let sess=null; // {all,round,wc,mode,phase,i,order,answered,ok,roundWrong,roundNo}
 
@@ -175,7 +174,7 @@ function schedule(c,n){
   const r=rec(c),now=Date.now();
   if(!r.seen){r.seen=true;r.first=today();r.box=0}
   if(n===0){r.box=Math.min(IV.length-1,(r.box||0)+1);r.due=now+IV[r.box]*DAY}
-  else{r.box=1;r.due=now+WRONG_DAYS(n)*DAY}
+  else{r.box=1;r.due=now+IV[1]*DAY}
   P[c.id]=r;persist(c.id);
 }
 

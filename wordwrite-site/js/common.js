@@ -1,7 +1,7 @@
 // 共用小工具、學習進度的儲存（localStorage）、確認對話框。
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DAY=864e5, IV=[0,1,2,4,7,15,30,60,120];
+const DAY=864e5, IV=[0,1,2,4,7,15,30];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const slug=w=>w.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||('w'+Date.now());
 
@@ -11,6 +11,8 @@ let P={};        // id -> {w,m,pos,ex,custom,unit,box,due,first,seen}
 let units=[];    // 我的單元 [{id,name}]
 let settings={test:'spell',count:10,pick:null,curUnit:null};  // pick = 要練習的範圍 id（L1–L6 是內建字庫）
 try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s){P=s.P||{};units=s.units||[];Object.assign(settings,s.settings||{})}}catch(e){}
+// v24：間隔改為 1/2/4/7/15/30 天，舊資料一次性收斂
+if(!settings.iv24){const n=Date.now();for(const r of Object.values(P)){if(!r||!r.seen)continue;if((r.box||0)>6)r.box=6;const cap=n+IV[Math.max(1,r.box||1)]*DAY;if(r.due>cap)r.due=cap}settings.iv24=1}
 // 內建字庫（大考中心 Level 1–6）：js/bank/levelN.js，勾選到才載入
 const LEVELS=['1','2','3','4','5','6'], LEVEL_N={1:1053,2:1040,3:1017,4:1022,5:1007,6:1031};
 const WB={d:{},wait:{},
@@ -18,7 +20,7 @@ const WB={d:{},wait:{},
   load(l){return new Promise((res,rej)=>{
     if(this.d[l])return res();
     const first=!this.wait[l];(this.wait[l]=this.wait[l]||[]).push([res,rej]);if(!first)return;
-    const sc=document.createElement('script');sc.src='js/bank/level'+l+'.js?v=23';
+    const sc=document.createElement('script');sc.src='js/bank/level'+l+'.js?v=24';
     sc.onerror=()=>{(this.wait[l]||[]).forEach(f=>f[1]());delete this.wait[l];sc.remove()};
     document.head.appendChild(sc);
   })}};
