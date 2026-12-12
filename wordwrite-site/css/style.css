@@ -123,3 +123,24 @@ ul.good{margin:0;padding-left:20px}
 .modal>div{background:var(--bg);border:1px solid var(--ink);padding:22px;max-width:520px;width:100%}
 
 @media(max-width:600px){.wt{font-size:14px}.wt thead{display:none}.wt tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.wt td{border:0;padding:2px 0}}
+
+/* 練習流程 */
+.steps{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--mut);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.steps .on{color:var(--ink);font-weight:700}
+.steps .r{margin-left:auto}
+.setrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;margin-top:16px;align-items:end}
+@media(max-width:520px){.setrow{grid-template-columns:minmax(0,1fr)}}
+.nav{margin-top:auto;padding-top:12px}
+.nav .link{margin-left:8px}
+.deck{transition:background-color .15s}
+.deck.ok{background:light-dark(#e3f5e6,#16301c)}
+.deck.bad{background:light-dark(#fde6ec,#3a1a22)}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opts button{justify-content:flex-start;text-align:start;min-height:48px;font-size:17px;gap:12px}
+.opts .k{font-size:13px;color:var(--mut);width:1em}
+.opts button.right{border-width:2px;font-weight:700}
+.opts button.picked{border-style:dashed}
+.opts button.picked span:last-child{text-decoration:line-through}
+.opts button:disabled{opacity:1;cursor:default}
+.rules{margin:0;padding-left:1.2em;font-size:15px;display:grid;gap:4px}
+@media(prefers-reduced-motion:reduce){.deck{transition:none}}

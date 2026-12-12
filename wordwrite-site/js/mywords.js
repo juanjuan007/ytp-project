@@ -57,7 +57,7 @@ $('#uDel').onclick=()=>{
     saveLocal();renderMine();renderPick();build();
   });
 };
-$('#uPractice').onclick=()=>{settings.pick=[settings.curUnit];saveLocal();renderPick();build();location.hash='vocab'};
+$('#uPractice').onclick=()=>{sess=null;show('setup');settings.pick=[settings.curUnit];saveLocal();renderPick();build();location.hash='vocab'};
 
 $('#wordRows').onclick=e=>{
   const b=e.target.closest('[data-act]');if(!b)return;

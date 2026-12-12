@@ -12,37 +12,46 @@
 <body>
 <header><div class="bar">
   <a class="logo" href="#vocab">單字・作文</a>
-  <nav><a href="#vocab" id="nv">背單字</a><a href="#words" id="nw">我的單字</a><a href="#essay" id="ne">改作文</a><a href="#" id="keyBtn">設定</a></nav>
+  <nav><a href="#vocab" id="nv">背單字</a><a href="#words" id="nw">我的單字</a><a href="#wrong" id="nb">錯題本</a><a href="#essay" id="ne">改作文</a><a href="#" id="keyBtn">設定</a></nav>
 </div></header>
 
 <main>
 <section id="vocab">
   <div class="grid">
     <div>
-      <h1>今天的單字</h1>
-      <p class="sub">答對越多次，隔越久才會再出現。</p>
+      <h1>背單字</h1>
+      <p class="sub">選範圍和數量，看完單字卡再測驗。錯的字會一直重練到全對。</p>
       <div class="stats">
-        <div class="stat due"><b id="sDue">0</b><small>今天待複習</small></div>
-        <div class="stat"><b id="sNew">0</b><small>今天新字額度</small></div>
+        <div class="stat"><b id="sDue">0</b><small>範圍內今天該複習</small></div>
+        <div class="stat"><b id="sWrong">0</b><small>錯題本</small></div>
         <div class="stat"><b id="sMast">0</b><small>已熟練（30 天以上）</small></div>
       </div>
-      <div class="deck" id="deck" aria-live="polite"></div>
+      <div id="setup" class="deck">
+        <div class="steps"><span class="on">1 範圍與數量</span><span>2 單字卡</span><span>3 測驗</span></div>
+        <p class="lbl">範圍</p>
+        <div id="unitPick" class="picks"></div>
+        <div class="row" style="margin-top:10px"><button class="sm" id="pickAll">全選</button><button class="sm" id="pickNone">全不選</button><a href="#words" class="more">管理我的單字 →</a></div>
+        <div class="setrow">
+          <label>每輪數量<select id="count"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>50</option></select></label>
+          <div><span class="lbl" style="display:block;margin:0 0 4px">測驗方式</span>
+            <div class="seg" role="group" aria-label="測驗方式"><button id="mSpell" aria-pressed="false">拼字</button><button id="mChoice" aria-pressed="false">選擇題</button></div></div>
+        </div>
+        <p class="note" id="setupInfo"></p>
+        <div class="row"><button class="pri" id="go">開始</button></div>
+      </div>
+      <div class="deck" id="deck" aria-live="polite" hidden></div>
       <p class="note" id="syncNote">進度儲存中…</p>
     </div>
     <aside>
       <div class="panel">
-        <h2>練習方式</h2>
-        <div class="seg" role="group" aria-label="練習方式">
-          <button id="mFlip" aria-pressed="true">閃卡</button>
-          <button id="mSpell" aria-pressed="false">看中文拼字</button>
-        </div>
-        <label style="display:block;margin-top:12px">每天新字數量
-          <input id="newPer" type="number" min="0" max="100" value="10" inputmode="numeric"></label>
-      </div>
-      <div class="panel">
-        <h2>要練習的字庫</h2>
-        <div id="unitPick" class="picks"></div>
-        <div class="row" style="margin-top:10px"><button class="sm" id="pickAll">全選</button><button class="sm" id="pickNone">全不選</button><a href="#words" class="more">管理我的單字 →</a></div>
+        <h2>複習規則</h2>
+        <ul class="rules">
+          <li>一次都沒錯：依熟練度隔 1、2、4、7、15、30 天以上再出現</li>
+          <li>錯 1 次：3 天後再複習</li>
+          <li>錯 2 次：2 天後再複習</li>
+          <li>錯 3 次以上：明天再複習</li>
+        </ul>
+        <p class="note">每個錯過的字都會記到「錯題本」。</p>
       </div>
       <div class="panel">
         <h2>備份進度</h2>
@@ -52,6 +61,14 @@
       </div>
     </aside>
   </div>
+</section>
+
+<section id="wrong" hidden>
+  <h1>錯題本</h1>
+  <p class="sub">練習時錯過的字都在這裡，依錯的次數排序。</p>
+  <div class="row" style="margin-bottom:16px"><button class="pri" id="wbGo">用錯題本練習</button><select id="wbN" style="width:auto"><option value="10">最多錯的 10 個</option><option value="20">最多錯的 20 個</option><option value="0">全部</option></select><button id="wbClear">清空錯題本</button></div>
+  <p class="note" id="wbMsg"></p>
+  <div class="scroll"><table class="wt"><thead><tr><th>單字</th><th>意思</th><th>錯幾次</th><th>最近錯</th><th>下次複習</th><th></th></tr></thead><tbody id="wbRows"></tbody></table></div>
 </section>
 
 <section id="words" hidden>
@@ -136,6 +153,7 @@
 <script src="js/ai.js"></script>
 <script src="js/vocab.js"></script>
 <script src="js/mywords.js"></script>
+<script src="js/wrongbook.js"></script>
 <script src="js/essay.js"></script>
 <script src="js/app.js"></script>
 </body>

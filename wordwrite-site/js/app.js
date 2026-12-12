@@ -1,10 +1,11 @@
 // 頁面切換、AI 金鑰設定、備份匯出匯入，以及啟動。這個檔案要最後載入。
 /* ---------- routing ---------- */
-const VIEWS={vocab:'nv',words:'nw',essay:'ne'};
+const VIEWS={vocab:'nv',words:'nw',wrong:'nb',essay:'ne'};
 function route(){
   const v=VIEWS[location.hash.slice(1)]?location.hash.slice(1):'vocab';
   for(const k in VIEWS){$('#'+k).hidden=k!==v;const a=$('#'+VIEWS[k]);if(k===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   if(v==='vocab'){renderPick();stats()}
+  if(v==='wrong')renderWrong();
   scrollTo(0,0); // 網址的 #vocab 會讓瀏覽器捲到該區塊，捲回頂端讓頁首保持可見
 }
 addEventListener('hashchange',route);

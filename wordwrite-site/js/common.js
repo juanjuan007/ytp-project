@@ -9,7 +9,7 @@ const slug=w=>w.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g
 const LS='wordwrite.v1';
 let P={};        // id -> {w,m,pos,ex,custom,unit,box,due,first,seen}
 let units=[];    // 我的單元 [{id,name}]
-let settings={mode:'flip',pick:null,newPer:10,curUnit:null};  // pick = 要練習的單元 id（'core' 是內建字庫）
+let settings={test:'spell',count:10,pick:null,curUnit:null};  // pick = 要練習的範圍 id（L1–L6 是內建字庫）
 try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s){P=s.P||{};units=s.units||[];Object.assign(settings,s.settings||{})}}catch(e){}
 // 內建字庫（大考中心 Level 1–6）：js/bank/levelN.js，勾選到才載入
 const LEVELS=['1','2','3','4','5','6'], LEVEL_N={1:1053,2:1040,3:1017,4:1022,5:1007,6:1031};
@@ -34,6 +34,7 @@ const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     settings.pick=settings.deck==='mine'?mine:['L1','L2','L3','L4',...mine];
   }
   delete settings.deck;
+  if(settings.mode){if(!settings.test)settings.test=settings.mode==='spell'?'spell':'choice';delete settings.mode;delete settings.newPer}
   if(settings.pick.includes('core'))settings.pick=[...new Set(settings.pick.filter(x=>x!=='core').concat(['L1','L2','L3','L4']))];
 })();
 
