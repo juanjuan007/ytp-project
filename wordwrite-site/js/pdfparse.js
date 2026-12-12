@@ -77,6 +77,7 @@ function reconstruct(pages){
   st.paras=paras.length;
   return {text,title:st.title,st};
 }
+const TRANSCRIBE='This PDF contains an English essay written by a student (typed or handwritten). Transcribe ALL of it, from the first word to the last, exactly as written: keep every mistake in spelling, grammar and punctuation and do not correct, summarise or skip anything (even if sentences look repeated). Ignore page headers, footers and page numbers. Return ONLY JSON: {"title":"the essay title, or empty string if none","paragraphs":["one string per paragraph, in order; join lines that were only wrapped by the page width"]}';
 // 對外：回傳 {text,title,how,ms,st}
 async function readPdf(file){
   const t0=performance.now(),buf=new Uint8Array(await file.arrayBuffer());
@@ -88,8 +89,9 @@ async function readPdf(file){
   }
   // 掃描或手寫：交給 Gemini 影像辨識
   let b64='';for(let i=0;i<buf.length;i+=0x8000)b64+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));b64=btoa(b64);
-  let t=await askText([{inline_data:{mime_type:'application/pdf',data:b64}},{text:'This PDF contains an English essay written by a student (typed or handwritten). Transcribe it exactly as written, keeping every mistake in spelling, grammar and punctuation, and keeping the paragraph breaks. Do not correct anything. If the essay has a title, put it on the first line as "TITLE: <title>". Output only the essay text, nothing else.'}]);
-  t=t.replace(/^```[a-z]*\n?|```$/g,'').trim();let title='';
-  const m=t.match(/^TITLE:\s*(.+)\n+/i);if(m){title=m[1].trim();t=t.slice(m[0].length)}
-  return {text:t,title,how:'ai',ms:performance.now()-t0,st:{pages:pages?pages.length:0,paras:t.split(/\n\s*\n/).length}};
+  // 要求 JSON 結構化輸出：每段一個字串，段落就不會被合併、換行也不會被插在段落中間
+  const o=await askJSON([{inline_data:{mime_type:'application/pdf',data:b64}},{text:TRANSCRIBE}]);
+  const ps=(Array.isArray(o.paragraphs)?o.paragraphs:[String(o.text||'')]).map(p=>String(p).replace(/\s*\n\s*/g,' ').trim()).filter(Boolean);
+  const t=ps.join('\n\n'),title=String(o.title||'').trim();
+  return {text:t,title,how:'ai',ms:performance.now()-t0,st:{pages:pages?pages.length:0,paras:ps.length}};
 }
