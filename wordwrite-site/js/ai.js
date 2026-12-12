@@ -1,34 +1,50 @@
-// AI 呼叫（Anthropic API）。模型、金鑰儲存方式、錯誤訊息都在這裡。
+// AI 呼叫（Google Gemini API）。模型、金鑰儲存方式、錯誤訊息都在這裡。
 /* ---------- AI ---------- */
-const KEY=LS+'.apikey';
+const KEY=LS+'.gkey';
 const getKey=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return ''}};
-let client=null,clientKey='';
-async function getClient(){
-  const k=getKey();if(!k)throw {code:'nokey'};
-  if(!client||clientKey!==k){
-    const mod=await import('https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.15.0/+esm');
-    const Anthropic=mod.default||mod.Anthropic;
-    client=new Anthropic({apiKey:k,dangerouslyAllowBrowser:true});clientKey=k;
+// 依序嘗試：前一個模型不存在或今天的免費額度用完，就換下一個
+const MODELS=['gemini-3.6-flash','gemini-3.5-flash','gemini-3.5-flash-lite','gemini-2.5-flash'];
+let goodModel=null;
+async function callGemini(model,prompt,k){
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{
+    method:'POST',headers:{'content-type':'application/json','x-goog-api-key':k},
+    body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.4}})
+  });
+  let d=null;try{d=await r.json()}catch(e){}
+  if(!r.ok){
+    const er=d&&d.error||{},why=JSON.stringify(er.details||'')+' '+(er.message||'');
+    if(/API_KEY_INVALID|API key not valid|API_KEY/i.test(why)||r.status===401||r.status===403)throw {code:'badkey'};
+    if(r.status===404)throw {code:'nomodel'};
+    if(r.status===429)throw {code:'rate_limited',daily:/per.?day|PerDay|daily/i.test(why)};
+    if(/billing|FAILED_PRECONDITION/i.test(why))throw {code:'billing'};
+    throw {code:'api',message:er.message||String(r.status)};
   }
-  return client;
+  if(d&&d.promptFeedback&&d.promptFeedback.blockReason)throw {code:'refusal'};
+  const c=d&&d.candidates&&d.candidates[0];
+  if(!c)throw {code:'api'};
+  if(/SAFETY|PROHIBITED|BLOCKLIST|RECITATION/.test(c.finishReason||''))throw {code:'refusal'};
+  return (c.content&&c.content.parts||[]).filter(p=>!p.thought&&p.text).map(p=>p.text).join('');
 }
 async function askJSON(prompt){
-  const c=await getClient();
-  let r;
-  try{
-    r=await c.beta.messages.create({
-      model:'claude-opus-5-5',max_tokens:16000,
-      betas:['server-side-fallback-2026-07-01'],fallbacks:'default',
-      output_config:{effort:'medium'},
-      messages:[{role:'user',content:prompt}]
-    });
-  }catch(e){throw {code:e&&e.status===401?'badkey':e&&e.status===429?'rate_limited':e&&e.status===402?'billing':'api',message:String(e&&e.message||e)}}
-  if(r.stop_reason==='refusal')throw {code:'refusal'};
-  const t=r.content.filter(x=>x.type==='text').map(x=>x.text).join('');
-  const i=t.indexOf('{'),j=t.lastIndexOf('}');
-  return JSON.parse(t.slice(i,j+1));
+  const k=getKey();if(!k)throw {code:'nokey'};
+  const list=goodModel?[goodModel,...MODELS.filter(m=>m!==goodModel)]:MODELS;
+  let last=null;
+  for(const m of list){
+    try{
+      const t=await callGemini(m,prompt,k);goodModel=m;
+      const i=t.indexOf('{'),j=t.lastIndexOf('}');
+      return JSON.parse(t.slice(i,j+1));
+    }catch(e){
+      last=e;
+      if(e&&e.code==='nomodel')continue;
+      if(e&&e.code==='rate_limited'&&e.daily)continue;
+      if(e instanceof SyntaxError){last={code:'api'};continue}
+      throw e;
+    }
+  }
+  throw last&&last.code==='nomodel'?{code:'api'}:last;
 }
-const aiErr=e=>({nokey:'請先按右上角「設定」貼上 API 金鑰。',badkey:'API 金鑰不正確，請到「設定」重新貼上。',rate_limited:'使用太頻繁，請稍等一分鐘再試。',billing:'API 帳戶餘額不足，請到 Anthropic 主控台儲值。',refusal:'這段內容無法處理。'})[e&&e.code]||'這次沒有回應成功，請再試一次。';
+const aiErr=e=>({nokey:'請先按右上角「設定」貼上 API 金鑰。',badkey:'API 金鑰不正確，請到「設定」重新貼上。',rate_limited:'使用太頻繁或今天的免費額度用完了，請稍等一分鐘或明天再試。',billing:'這組金鑰的專案需要先在 Google AI Studio 設定帳單。',refusal:'這段內容無法處理。'})[e&&e.code]||'這次沒有回應成功，請再試一次。';
 
 $('#aiFill').onclick=async()=>{
   const items=parseLines();

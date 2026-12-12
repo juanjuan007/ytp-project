@@ -17,8 +17,7 @@
 
 ## AI 金鑰
 
-改作文需要 Anthropic API 金鑰（在 https://platform.claude.com/settings/keys 建立）。
-打開網頁後按右上角「AI 設定」貼上即可。金鑰只存在使用者自己的瀏覽器（localStorage），**不要把金鑰寫進程式碼或提交到 GitHub**。
+改作文、文章剖析和「自動補意思與例句」需要 Google Gemini API 金鑰：到 https://aistudio.google.com/apikey 用 Google 帳號登入，按 Create API key，複製後貼到網站右上角「設定」。金鑰只存在瀏覽器的 localStorage，不會進到 GitHub。模型依序嘗試 gemini-3.6-flash、gemini-3.5-flash、gemini-3.5-flash-lite、gemini-2.5-flash（在 js/ai.js 的 MODELS 修改）。
 每個使用者要用自己的金鑰；如果之後想讓學生免金鑰使用，需要另外架一個小型代理伺服器（例如 Cloudflare Worker）保管金鑰。
 
 ## 資料
@@ -32,7 +31,7 @@ index.html        頁面骨架（按鈕、輸入框、區塊）
 css/style.css     版面與配色
 js/bank/level1–6.js  內建字庫（大考中心 Level 1–6），勾選到才載入
 js/common.js      共用工具、進度儲存、複習間隔 IV
-js/ai.js          呼叫 Claude（模型、金鑰、錯誤訊息）
+js/ai.js          呼叫 Gemini（模型、金鑰、錯誤訊息）
 js/vocab.js       背單字：選範圍、單字卡、拼字／選擇題、重練錯字、複習排程
 js/mywords.js     我的單字：單元管理，單字的新增、編輯、搬移、刪除
 js/wrongbook.js   筆記頁：單字筆記與分頁切換

@@ -12,13 +12,13 @@ function route(){
 addEventListener('hashchange',route);
 addEventListener('load',()=>scrollTo(0,0));
 saveLocal();syncSettings();renderMine();build();route();
-$('#syncNote').textContent='v11';
+$('#syncNote').textContent='v12';
 
 /* ---------- key ---------- */
 $('#keyBtn').onclick=e=>{e.preventDefault();$('#keyIn').value=getKey();$('#keyMsg').textContent=getKey()?'已儲存金鑰。':'尚未設定金鑰。';$('#keyModal').hidden=false;$('#keyIn').focus()};
 $('#keyNo').onclick=()=>{$('#keyModal').hidden=true};
-$('#keyOk').onclick=()=>{const v=$('#keyIn').value.trim();try{localStorage.setItem(KEY,v)}catch(e){}client=null;$('#keyMsg').textContent=v?'已儲存。':'已清除。';if(v)setTimeout(()=>{$('#keyModal').hidden=true},600)};
-$('#keyDel').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}client=null;$('#keyIn').value='';$('#keyMsg').textContent='已清除金鑰。'};
+$('#keyOk').onclick=()=>{const v=$('#keyIn').value.trim();try{localStorage.setItem(KEY,v)}catch(e){}$('#keyMsg').textContent=v?'已儲存。':'已清除。';if(v)setTimeout(()=>{$('#keyModal').hidden=true},600)};
+$('#keyDel').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}$('#keyIn').value='';$('#keyMsg').textContent='已清除金鑰。'};
 
 /* ---------- backup ---------- */
 $('#exp').onclick=()=>{
