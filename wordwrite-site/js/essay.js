@@ -10,14 +10,12 @@ $('#pdfIn').onchange=async e=>{
   const msg=t=>{$('#result').innerHTML=t?`<div class="msg">${t}</div>`:''};
   if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf')return msg('請選擇 PDF 檔');
   if(f.size>15*1024*1024)return msg('檔案太大（上限 15 MB）');
-  $('#pdfBtn').classList.add('busy');$('#pdfInfo').textContent='';msg('<span class="spin"></span>讀取 PDF 中…');
+  $('#pdfBtn').classList.add('busy');msg('<span class="spin"></span>讀取 PDF 中…');
   try{
     const r=await readPdf(f);
     if(!r.text)throw {code:'api'};
     if(r.title&&!$('#topic').value.trim())$('#topic').value=r.title;
     $('#essayTxt').value=r.text;$('#essayTxt').dispatchEvent(new Event('input'));msg('');
-    const sec=(r.ms/1000).toFixed(r.ms<10000?1:0),s=r.st||{};
-    $('#pdfInfo').textContent=(r.how==='local'?'本機解析':'AI 辨識（掃描或手寫）')+`・${s.pages||1} 頁・${s.paras||1} 段`+(r.title?'・有標題':'')+(s.removed?`・移除頁首頁尾 ${s.removed} 行`:'')+`・${sec} 秒`;
   }catch(err){msg(esc(aiErr(err)))}
   $('#pdfBtn').classList.remove('busy');
 };

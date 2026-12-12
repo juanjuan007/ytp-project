@@ -42,6 +42,8 @@ js/wrongbook.js   單字錯誤
 js/essay.js       改作文：批改提示詞、紅筆標註
 js/read.js        文章解析：提示詞、單字／文法標示、建立單字集、我的文章
 js/myessays.js    我的作文、文法錯誤
+bench.html        PDF 解析測速頁（不在選單裡；本機 pdf.js 與 Gemini 的時間、文字正確率比較）
+bench/            測速用的 PDF（打字 1 頁、打字 2 頁、手寫掃描）與正確答案 truth.json
 js/pdfparse.js    上傳 PDF：pdf.js 本機解析＋版面重建（標題、段落、頁首頁尾、斷字），掃描或手寫才交給 Gemini 辨識
 js/samples.js     文章剖析的範例文章
 js/app.js         頁面切換、AI 設定、備份匯出匯入、啟動（最後載入）

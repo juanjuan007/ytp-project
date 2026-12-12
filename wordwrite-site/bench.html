@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PDF 解析測速</title>
+<style>
+body{font:15px/1.6 system-ui,"Noto Sans TC",sans-serif;max-width:1000px;margin:30px auto;padding:0 16px;color:#111}
+h1{font-size:24px;margin:0 0 12px}
+button{font:inherit;border:1px solid #111;background:#fff;padding:6px 14px;cursor:pointer}
+button.pri{background:#111;color:#fff}button:disabled{opacity:.4}
+input{font:inherit;padding:5px 8px;border:1px solid #bbb}
+table{border-collapse:collapse;width:100%;margin-top:16px}
+th,td{border-bottom:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}
+th{font-size:13px;color:#555}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+pre{background:#f5f5f5;padding:10px;white-space:pre-wrap;font-size:13px;max-height:260px;overflow:auto}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#log{color:#555;font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>PDF 解析測速：本機 pdf.js vs Gemini</h1>
+<div class="row">
+  <label>Gemini 金鑰 <input id="key" type="password" placeholder="留空則使用網站「設定」裡存的金鑰" size="34"></label>
+  <label>本機次數 <input id="nLocal" type="number" value="10" min="1" max="50" style="width:60px"></label>
+  <label>Gemini 次數 <input id="nAi" type="number" value="3" min="1" max="10" style="width:60px"></label>
+</div>
+<div class="row" style="margin-top:10px">
+  <button class="pri" id="goLocal">只測本機</button>
+  <button class="pri" id="goAll">本機＋Gemini 全部測</button>
+  <button id="copy">複製結果</button>
+</div>
+<div id="log"></div>
+<table><thead><tr><th>檔案</th><th>方式</th><th>次數</th><th>第一次（冷啟動）</th><th>中位數</th><th>最快</th><th>最慢</th><th>文字正確率</th><th>段落（正確／讀出）</th><th>標題</th></tr></thead><tbody id="rows"></tbody></table>
+<details style="margin-top:16px"><summary>每次的輸出文字</summary><pre id="outs"></pre></details>
+
+<script>
+// 這頁不在網站選單裡，只用來量測。金鑰只用在這頁的請求，不會被儲存。
+const LS='wordwrite.v1';
+const FILES=['typed-1page.pdf','typed-2page.pdf','handwritten.pdf'];
+const MODELS=['gemini-3.6-flash','gemini-3.5-flash','gemini-3.5-flash-lite','gemini-2.5-flash'];
+const PROMPT='This PDF contains an English essay written by a student (typed or handwritten). Transcribe it exactly as written, keeping every mistake in spelling, grammar and punctuation, and keeping the paragraph breaks. Do not correct anything. If the essay has a title, put it on the first line as "TITLE: <title>". Output only the essay text, nothing else.';
+const $=s=>document.querySelector(s),log=t=>{$('#log').textContent=t};
+const words=t=>(t.toLowerCase().match(/[a-z]+/g)||[]);
+// 文字正確率：以單字為單位的最長共同子序列（LCS）÷ 正確答案字數
+function acc(got,truth){const a=words(got),b=words(truth);if(!b.length)return 0;let prev=new Array(b.length+1).fill(0);
+  for(let i=1;i<=a.length;i++){const cur=[0];for(let j=1;j<=b.length;j++)cur[j]=a[i-1]===b[j-1]?prev[j-1]+1:Math.max(prev[j],cur[j-1]);prev=cur}
+  return prev[b.length]/Math.max(b.length,a.length)}
+const nPara=t=>t.trim()?t.trim().split(/\n\s*\n/).length:0;
+const stat=a=>{const s=[...a].sort((x,y)=>x-y);return {med:s[Math.floor(s.length/2)],min:s[0],max:s[s.length-1]}};
+const fmt=ms=>ms==null?'—':ms<1000?ms.toFixed(ms<10?1:0)+' ms':(ms/1000).toFixed(2)+' s';
+let truth={},bufs={},results=[],outs=[];
+async function prep(){truth=await (await fetch('bench/truth.json')).json();for(const f of FILES)bufs[f]=new Uint8Array(await (await fetch('bench/'+f)).arrayBuffer())}
+function addRow(r){results.push(r);const t=truth[r.file];
+  $('#rows').insertAdjacentHTML('beforeend',`<tr><td>${r.file}</td><td>${r.how}</td><td class="n">${r.n}</td><td class="n">${fmt(r.cold)}</td><td class="n">${fmt(r.med)}</td><td class="n">${fmt(r.min)}</td><td class="n">${fmt(r.max)}</td><td class="n">${r.acc==null?'—':(r.acc*100).toFixed(1)+'%'}</td><td class="n">${nPara(t.text)} / ${r.paras??'—'}</td><td>${r.title??''}</td></tr>`)}
+async function runLocal(){
+  const n=+$('#nLocal').value||10;
+  for(const f of FILES){
+    const ts=[];let r=null,cold=null;
+    for(let i=0;i<n+1;i++){const t0=performance.now();const pages=await pdfPages(bufs[f].slice());r=reconstruct(pages);const ms=performance.now()-t0;if(i===0)cold=ms;else ts.push(ms)}
+    const w=words(r.text).length,ok=w>=20;
+    outs.push(`### ${f}・本機\n${r.title?'TITLE: '+r.title+'\n\n':''}${r.text}`);
+    addRow({file:f,how:ok?'本機 pdf.js':'本機 pdf.js（沒有文字層，需改用 Gemini）',n,cold,...stat(ts),acc:ok?acc(r.text,truth[f].text):0,paras:r.st.paras,title:r.title||'（無）'});
+  }
+}
+async function gemini(buf,key){
+  let b64='';for(let i=0;i<buf.length;i+=0x8000)b64+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));b64=btoa(b64);
+  for(const m of MODELS){
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify({contents:[{role:'user',parts:[{inline_data:{mime_type:'application/pdf',data:b64}},{text:PROMPT}]}],generationConfig:{temperature:0}})});
+    const d=await r.json().catch(()=>null);
+    if(r.status===404||(r.status===429&&/per.?day|PerDay/i.test(JSON.stringify(d))))continue;
+    if(!r.ok)throw new Error(`${r.status} ${d&&d.error&&d.error.message||''}`);
+    let t=(d.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought&&p.text).map(p=>p.text).join('').replace(/^```[a-z]*\n?|```$/g,'').trim();
+    let title='';const mm=t.match(/^TITLE:\s*(.+)\n+/i);if(mm){title=mm[1].trim();t=t.slice(mm[0].length)}
+    return {t,title,model:m};
+  }
+  throw new Error('沒有可用的模型');
+}
+async function runAI(){
+  const key=$('#key').value.trim()||localStorage.getItem(LS+'.gkey')||'';
+  if(!key){log('沒有金鑰：請在上方貼上，或先到網站的「設定」存好金鑰。');return false}
+  const n=+$('#nAi').value||3;
+  for(const f of FILES){
+    const ts=[];let last=null;
+    for(let i=0;i<n;i++){log(`Gemini：${f} 第 ${i+1}/${n} 次…`);const t0=performance.now();last=await gemini(bufs[f],key);ts.push(performance.now()-t0);await new Promise(r=>setTimeout(r,1500))}
+    outs.push(`### ${f}・Gemini（${last.model}）\n${last.title?'TITLE: '+last.title+'\n\n':''}${last.t}`);
+    addRow({file:f,how:'Gemini（'+last.model+'）',n,cold:ts[0],...stat(ts),acc:acc(last.t,truth[f].text),paras:nPara(last.t),title:last.title||'（無）'});
+  }
+  return true;
+}
+async function go(withAI){
+  $('#goLocal').disabled=$('#goAll').disabled=true;$('#rows').innerHTML='';results=[];outs=[];
+  try{log('載入測試檔與 pdf.js…');await prep();await runLocal();log('本機完成');if(withAI&&await runAI())log('全部完成')}
+  catch(e){log('錯誤：'+(e.message||e))}
+  $('#outs').textContent=outs.join('\n\n');$('#goLocal').disabled=$('#goAll').disabled=false;
+}
+$('#goLocal').onclick=()=>go(false);$('#goAll').onclick=()=>go(true);
+$('#copy').onclick=()=>{const t=[...document.querySelectorAll('table tr')].map(tr=>[...tr.children].map(c=>c.textContent).join('\t')).join('\n')+'\n\n'+navigator.userAgent;navigator.clipboard.writeText(t).then(()=>log('已複製，可以直接貼給我'))};
+</script>
+<script src="js/pdfparse.js"></script>
+</body>
+</html>
