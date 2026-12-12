@@ -11,7 +11,18 @@ let P={};        // id -> {w,m,pos,ex,custom,unit,box,due,first,seen}
 let units=[];    // 我的單元 [{id,name}]
 let settings={mode:'flip',pick:null,newPer:10,curUnit:null};  // pick = 要練習的單元 id（'core' 是內建字庫）
 try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s){P=s.P||{};units=s.units||[];Object.assign(settings,s.settings||{})}}catch(e){}
-const core=WORDS.map(([w,pos,m,ex])=>({id:'b-'+slug(w),w,pos,m,ex,custom:false}));
+// 內建字庫（大考中心 Level 1–6）：js/bank/levelN.js，勾選到才載入
+const LEVELS=['1','2','3','4','5','6'], LEVEL_N={1:1053,2:1040,3:1017,4:1022,5:1007,6:1031};
+const WB={d:{},wait:{},
+  add(l,a){l=String(l);this.d[l]=a.map(([w,pos,ph,s,ex])=>({id:'b-'+slug(w),w,pos,ph,s,ex,lvl:l,custom:false}));(this.wait[l]||[]).forEach(f=>f[0]());delete this.wait[l]},
+  load(l){return new Promise((res,rej)=>{
+    if(this.d[l])return res();
+    const first=!this.wait[l];(this.wait[l]=this.wait[l]||[]).push([res,rej]);if(!first)return;
+    const sc=document.createElement('script');sc.src='js/bank/level'+l+'.js';
+    sc.onerror=()=>{(this.wait[l]||[]).forEach(f=>f[1]());delete this.wait[l];sc.remove()};
+    document.head.appendChild(sc);
+  })}};
+const isLv=id=>/^L[1-6]$/.test(id);
 const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 // 舊版資料搬家：沒有單元的自訂單字放進「未分類」，舊的字庫選項轉成勾選的單元
@@ -20,19 +31,20 @@ const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   if(loose.length){let u=units.find(x=>x.id==='u-misc');if(!u){u={id:'u-misc',name:'未分類'};units.push(u)}loose.forEach(v=>v.unit=u.id)}
   if(!Array.isArray(settings.pick)){
     const mine=units.map(u=>u.id);
-    settings.pick=settings.deck==='core'?['core']:settings.deck==='mine'?mine:['core',...mine];
+    settings.pick=settings.deck==='mine'?mine:['L1','L2','L3','L4',...mine];
   }
   delete settings.deck;
+  if(settings.pick.includes('core'))settings.pick=[...new Set(settings.pick.filter(x=>x!=='core').concat(['L1','L2','L3','L4']))];
 })();
 
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({P,units,settings}))}catch(e){}}
 function persist(id){saveLocal()}
-const unitName=id=>id==='core'?'內建：高中進階字彙':(units.find(u=>u.id===id)||{}).name||'';
+const unitName=id=>isLv(id)?'Level '+id.slice(1):(units.find(u=>u.id===id)||{}).name||'';
 const unitWords=id=>Object.entries(P).filter(([,v])=>v.custom&&v.unit===id).map(([id,v])=>({id,...v}));
 function allCards(){
   const pick=new Set(settings.pick||[]);
-  const c=pick.has('core')?core.map(x=>({...x,...(P[x.id]||{})})):[];
-  const mine=Object.entries(P).filter(([,v])=>v.custom&&pick.has(v.unit)).map(([id,v])=>({id,...v}));
+  const c=LEVELS.filter(l=>pick.has('L'+l)&&WB.d[l]).flatMap(l=>WB.d[l].map(x=>({...x,...(P[x.id]||{})})));
+  const mine=Object.entries(P).filter(([,v])=>v.custom&&pick.has(v.unit)).map(([id,v])=>({id,...v,s:[[v.pos||'',v.m||'']],ex:v.ex?[[v.ex,'']]:[]}));
   return c.concat(mine);
 }
 const newToday=()=>Object.values(P).filter(v=>v.first===today()).length;

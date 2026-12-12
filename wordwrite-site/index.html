@@ -6,13 +6,13 @@
 <title>單字與作文</title>
 <meta name="description" content="An English study app for Chinese-speaking learners with two parts: vocabulary flashcards with spaced repetition and spelling practice, and an English essay checker that marks grammar and spelling errors with explanations in Traditional Chinese. White paper look with red-pen corrections and yellow highlighter cards. Similar to Anki-style flashcards plus a grammar checker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <header><div class="bar">
-  <div class="logo">Word<span>×</span>Write <span style="font-size:16px;font-weight:500;opacity:.85">背單字・改作文</span></div>
-  <nav><a href="#vocab" id="nv">背單字</a><a href="#words" id="nw">我的單字</a><a href="#essay" id="ne">改作文</a><a href="#" id="keyBtn">AI 設定</a></nav>
+  <a class="logo" href="#vocab">單字・作文</a>
+  <nav><a href="#vocab" id="nv">背單字</a><a href="#words" id="nw">我的單字</a><a href="#essay" id="ne">改作文</a><a href="#" id="keyBtn">設定</a></nav>
 </div></header>
 
 <main>
@@ -20,7 +20,7 @@
   <div class="grid">
     <div>
       <h1>今天的單字</h1>
-      <p class="sub">依記憶曲線排程：答對越多次，隔越久才再出現。</p>
+      <p class="sub">答對越多次，隔越久才會再出現。</p>
       <div class="stats">
         <div class="stat due"><b id="sDue">0</b><small>今天待複習</small></div>
         <div class="stat"><b id="sNew">0</b><small>今天新字額度</small></div>
@@ -40,14 +40,14 @@
           <input id="newPer" type="number" min="0" max="100" value="10" inputmode="numeric"></label>
       </div>
       <div class="panel">
-        <h2>要練習的單元</h2>
+        <h2>要練習的字庫</h2>
         <div id="unitPick" class="picks"></div>
-        <div class="row" style="margin-top:10px"><button class="ghost sm" id="pickAll">全選</button><button class="ghost sm" id="pickNone">全不選</button><a href="#words" class="more">管理我的單字 →</a></div>
+        <div class="row" style="margin-top:10px"><button class="sm" id="pickAll">全選</button><button class="sm" id="pickNone">全不選</button><a href="#words" class="more">管理我的單字 →</a></div>
       </div>
       <div class="panel">
         <h2>備份進度</h2>
         <p class="note" style="margin-top:0">進度存在這台裝置的瀏覽器。換電腦前先匯出，到新電腦再匯入。</p>
-        <div class="row"><button class="ghost" id="exp">匯出進度</button><label class="ghost" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:2px solid var(--line);border-radius:10px;font-weight:700;cursor:pointer">匯入進度<input id="imp" type="file" accept=".json,application/json" hidden></label></div>
+        <div class="row"><button id="exp">匯出進度</button><label class="btnlike">匯入進度<input id="imp" type="file" accept=".json,application/json" hidden></label></div>
         <p class="note" id="bkMsg"></p>
       </div>
     </aside>
@@ -68,15 +68,15 @@
       <div id="unitBody" hidden>
         <div class="row" style="justify-content:space-between;margin-bottom:12px">
           <div><h2 id="uTitle" style="font-size:28px;margin:0"></h2><span class="note" id="uCount"></span></div>
-          <div class="row"><button class="pri" id="uPractice">只練這個單元</button><button class="ghost" id="uRename">改名</button><button class="ghost" id="uDel">刪除單元</button></div>
+          <div class="row"><button class="pri" id="uPractice">只練這個單元</button><button id="uRename">改名</button><button id="uDel">刪除單元</button></div>
         </div>
         <div class="panel">
           <h2>加入單字</h2>
-          <p class="note" style="margin-top:0">每行一個，格式：<code>單字, 中文意思</code>。中文和例句可以留白，按「AI 補意思與例句」自動填。</p>
+          <p class="note" style="margin-top:0">每行一個，格式：<code>單字, 中文意思</code>。中文和例句可以留白，按「自動補意思與例句」填入（需要在設定貼上金鑰）。</p>
           <textarea id="addTxt" style="min-height:110px" placeholder="resilient, 有韌性的&#10;procrastinate, 拖延"></textarea>
           <div class="row" style="margin-top:10px">
             <button class="pri" id="addBtn">加入</button>
-            <button class="ghost" id="aiFill" title="用 AI 補上中文、詞性與例句">AI 補意思與例句</button>
+            <button id="aiFill" >自動補意思與例句</button>
           </div>
           <p class="note" id="addMsg"></p>
         </div>
@@ -93,7 +93,7 @@
 
 <section id="essay" hidden>
   <h1>英文作文批改</h1>
-  <p class="sub">貼上作文，AI 會標出文法、拼字、用字錯誤，並用中文說明為什麼錯。</p>
+  <p class="sub">貼上作文，標出文法、拼字、用字錯誤，並用中文說明原因。</p>
   <div class="grid">
     <div>
       <div class="row" style="margin-bottom:10px">
@@ -109,7 +109,7 @@
       <div class="row" style="margin-top:10px;justify-content:space-between">
         <span class="note" id="wc">0 字</span>
         <div class="row">
-          <button class="ghost" id="sample">放入範例作文</button>
+          <button id="sample">放入範例作文</button>
           <button class="pri" id="check">開始批改</button>
         </div>
       </div>
@@ -123,16 +123,15 @@
 </main>
 
 <div class="modal" id="keyModal" hidden><div>
-<h2>AI 設定</h2>
-<p>改作文和「AI 補意思」需要一組 Anthropic API 金鑰。到 <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a> 建立後貼在下面。</p>
+<h2>設定</h2>
+<p>改作文和「自動補意思與例句」需要一組 Anthropic API 金鑰。到 <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a> 建立後貼在下面。</p>
 <p class="note">金鑰只存在這台裝置的瀏覽器裡，不會上傳到 GitHub 或其他地方。批改一篇作文大約花費新台幣 1 到 3 元。不要在公用電腦上儲存金鑰。</p>
 <input id="keyIn" type="password" autocomplete="off" placeholder="sk-ant-...">
-<div class="row" style="justify-content:space-between;margin-top:12px"><button class="ghost" id="keyDel">清除金鑰</button><span class="row"><button class="ghost" id="keyNo">關閉</button><button class="pri" id="keyOk">儲存</button></span></div>
+<div class="row" style="justify-content:space-between;margin-top:12px"><button id="keyDel">清除金鑰</button><span class="row"><button id="keyNo">關閉</button><button class="pri" id="keyOk">儲存</button></span></div>
 <p class="note" id="keyMsg"></p>
 </div></div>
-<div class="modal" id="modal" hidden><div><h2 id="mT"></h2><p id="mB"></p><input id="mIn" hidden style="margin-bottom:12px"><div class="row" style="justify-content:flex-end"><button id="mNo" class="ghost">取消</button><button id="mOk" class="pri">確定</button></div></div></div>
+<div class="modal" id="modal" hidden><div><h2 id="mT"></h2><p id="mB"></p><input id="mIn" hidden style="margin-bottom:12px"><div class="row" style="justify-content:flex-end"><button id="mNo">取消</button><button id="mOk" class="pri">確定</button></div></div></div>
 
-<script src="js/words.js"></script>
 <script src="js/common.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/vocab.js"></script>

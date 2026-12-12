@@ -5,8 +5,10 @@ function route(){
   const v=VIEWS[location.hash.slice(1)]?location.hash.slice(1):'vocab';
   for(const k in VIEWS){$('#'+k).hidden=k!==v;const a=$('#'+VIEWS[k]);if(k===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   if(v==='vocab'){renderPick();stats()}
+  scrollTo(0,0); // 網址的 #vocab 會讓瀏覽器捲到該區塊，捲回頂端讓頁首保持可見
 }
 addEventListener('hashchange',route);
+addEventListener('load',()=>scrollTo(0,0));
 saveLocal();syncSettings();renderMine();build();route();
 $('#syncNote').textContent='進度自動存在這台裝置的瀏覽器。';
 
