@@ -1,0 +1,76 @@
+/* 版面與配色。主色在 :root 的 --red、--hi（螢光黃卡片）可以直接改。 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#151515,#f2efe8);--mut:light-dark(#5d5d5d,#a9a59c);--line:light-dark(#e3e0d8,#2e2c29);--red:light-dark(#d62828,#ff5a4e);--hi:light-dark(#ffe066,#5a4a00);--hiInk:light-dark(#151515,#fff4c2);--card:light-dark(#fffdf4,#1c1b18);--ok:light-dark(#1d7a4a,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","Archivo",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);padding:8px 16px;font-weight:700}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+button.ghost{border-color:var(--line)}
+button:disabled{opacity:.5;cursor:default}
+input,textarea,select{font-size:16px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;width:100%}
+header{background:var(--red);color:#fff}
+.bar{max-width:1240px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.logo{font:800 26px/1.05 "Archivo","Noto Sans TC",sans-serif;letter-spacing:-.01em}
+.logo span{font-family:"Noto Sans TC";font-weight:900}
+nav{display:flex;gap:8px}
+nav a{color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px;border:2px solid rgba(255,255,255,.5);min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:#fff;color:var(--red);border-color:#fff}
+main{max-width:1240px;margin:0 auto;padding:24px 20px 60px}
+h1{font:800 clamp(30px,4.5vw,46px)/1.08 "Archivo","Noto Sans TC",sans-serif;margin:0 0 6px}
+h2{font-size:20px;margin:0 0 10px}
+.sub{color:var(--mut);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stat{border-top:4px solid var(--ink);padding-top:6px}
+.stat b{display:block;font:800 34px/1 "Archivo",sans-serif}
+.stat.due b{color:var(--red)}
+.stat small{color:var(--mut)}
+.deck{background:var(--hi);color:var(--hiInk);border-radius:18px;padding:clamp(20px,4vw,40px);min-height:360px;display:flex;flex-direction:column;justify-content:center;gap:14px;position:relative}
+.deck .meta{position:absolute;top:14px;left:20px;right:20px;display:flex;justify-content:space-between;font-size:14px;opacity:.75}
+.word{font:800 clamp(40px,7vw,68px)/1.05 "Archivo",sans-serif;letter-spacing:-.01em;word-break:break-word}
+.pos{font-style:italic;opacity:.7}
+.mean{font-size:clamp(22px,3vw,28px);font-weight:700}
+.ex{font-size:18px}
+.deck button{border-color:var(--hiInk);background:transparent;color:var(--hiInk)}
+.deck button.pri{background:var(--red);border-color:var(--red);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rate button{flex:1 1 110px}
+.rate small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.panel{border:2px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px}
+.seg{display:flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;flex:1;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.list{max-height:300px;overflow:auto;margin-top:10px;border-top:1px solid var(--line)}
+.list div{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.list i{color:var(--mut);font-style:normal;font-size:13px;flex:none}
+.note{font-size:13px;color:var(--mut)}
+.spell input{font-size:22px;background:var(--bg);color:var(--ink);border-color:var(--hiInk)}
+.verdict{font-weight:700}
+.done{text-align:center}
+/* essay */
+textarea{min-height:340px;line-height:1.7;resize:vertical}
+.paper{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:20px;line-height:1.9;font-size:17px;white-space:pre-wrap;word-break:break-word}
+mark.err{background:transparent;color:inherit;text-decoration:line-through 2px var(--red);cursor:pointer;border-radius:4px}
+mark.err.on{background:color-mix(in srgb,var(--red) 18%,transparent)}
+mark.err sup{color:var(--red);font-weight:700;text-decoration:none;display:inline-block;margin-left:1px}
+ins.fix{color:var(--red);text-decoration:none;font-weight:700;margin-left:3px}
+.score{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;margin-bottom:12px}
+.score b{font:800 56px/1 "Archivo",sans-serif;color:var(--red)}
+.errs{display:grid;gap:10px}
+.e{border-left:4px solid var(--red);padding:8px 12px;background:var(--card);border-radius:0 10px 10px 0;cursor:pointer}
+.e.on{outline:2px solid var(--red)}
+.e .t{font-size:13px;font-weight:700;color:var(--red)}
+.e s{color:var(--mut)}
+.e .c{font-weight:700}
+.tabs2{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 10px}
+.msg{padding:12px 14px;border-radius:10px;background:var(--card);border:2px dashed var(--line)}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r .8s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes r{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+ul.good{margin:0;padding-left:20px}
+[hidden]{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal>div{background:var(--bg);border-radius:16px;padding:20px;max-width:520px;width:100%}

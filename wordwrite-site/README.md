@@ -1,0 +1,45 @@
+# Word×Write 背單字・改作文
+
+一個不需要伺服器的英文學習網頁，可以直接放在 GitHub Pages 上。
+
+- **背單字**：閃卡與「看中文拼英文」兩種練習，依記憶曲線（1、2、4、7、15、30、60、120 天）安排複習；可加入自己的單字，AI 自動補中文、詞性與例句。
+- **改作文**：貼上英文作文，AI 標出文法、拼字、用字錯誤並用中文解說，給分（高中預設學測 20 分制）與修改後全文。
+
+## 架設到 GitHub Pages
+
+1. 把這個 repository 設為 **Public**（免費帳號的 GitHub Pages 需要公開 repo）。
+2. 到 **Settings → Pages**，Source 選 **Deploy from a branch**，Branch 選 `main`、資料夾 `/ (root)`，按 Save。
+3. 約一分鐘後，網址會是 `https://<你的帳號>.github.io/<repo 名稱>/`。
+
+## AI 金鑰
+
+改作文需要 Anthropic API 金鑰（在 https://platform.claude.com/settings/keys 建立）。
+打開網頁後按右上角「AI 設定」貼上即可。金鑰只存在使用者自己的瀏覽器（localStorage），**不要把金鑰寫進程式碼或提交到 GitHub**。
+每個使用者要用自己的金鑰；如果之後想讓學生免金鑰使用，需要另外架一個小型代理伺服器（例如 Cloudflare Worker）保管金鑰。
+
+## 資料
+
+學習進度存在瀏覽器的 localStorage。換電腦前用「匯出進度」下載備份，再到新電腦「匯入進度」。
+
+## 檔案結構
+
+```
+index.html        頁面骨架（按鈕、輸入框、區塊）
+css/style.css     版面與配色
+js/words.js       內建字庫，格式 ["單字","詞性","中文","例句"]
+js/common.js      共用工具、進度儲存、複習間隔 IV
+js/ai.js          呼叫 Claude（模型、金鑰、錯誤訊息）
+js/vocab.js       背單字：排程、閃卡與拼字畫面、我的單字
+js/essay.js       改作文：批改提示詞、紅筆標註
+js/app.js         頁面切換、AI 設定、備份匯出匯入、啟動（最後載入）
+```
+
+`index.html` 底部的 `<script>` 順序不能調換，`app.js` 一定要在最後。
+
+## 常見修改
+
+- 換字庫：編輯 `js/words.js`。
+- 改顏色：`css/style.css` 最上面的 `--red`（主色）和 `--hi`（卡片黃）。
+- 改複習間隔：`js/common.js` 的 `IV`（單位：天）。
+- 改批改標準或評分方式：`js/essay.js` 裡的 `prompt`。
+- 換 AI 模型：`js/ai.js` 的 `model`。
