@@ -66,6 +66,8 @@ const gloss=c=>{const s=(c.s||[]).find(x=>x[1]);return s?s[1].split('；').slice
 const steps=k=>`<div class="steps">${['1 範圍與數量','2 單字卡','3 測驗'].map((t,i)=>`<span class="${i+1===k?'on':''}">${t}</span>`).join('')}${sess&&sess.roundNo>1?`<span class="r">第 ${sess.roundNo} 輪・只練錯的字</span>`:''}</div>`;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function show(which){$('#setup').hidden=which!=='setup';$('#deck').hidden=which==='setup';const d=$('#deck');d.classList.remove('ok','bad')}
+// 手機上換題時捲回卡片頂端
+const toTop=()=>{if(matchMedia('(max-width:700px)').matches){const el=$('#setup').hidden?$('#deck'):$('#setup');scrollTo({top:el.getBoundingClientRect().top+scrollY-document.querySelector('header').offsetHeight-8})}};
 
 /* ---------- 開始 ---------- */
 function startSession(cards,label){
@@ -79,7 +81,7 @@ function quit(){sess=null;show('setup');build()}
 /* ---------- 單字卡 ---------- */
 function goCards(){sess.phase='cards';sess.i=0;renderCards()}
 function renderCards(){
-  show('deck');
+  show('deck');toTop();
   const c=sess.round[sess.i],n=sess.round.length,d=$('#deck');
   d.innerHTML=steps(2)+`<div class="meta"><span>${esc(unitName(c.custom?c.unit:'L'+c.lvl))}${c.seen?'・複習':'・新字'}</span><span>${sess.i+1} / ${n}</span></div>`
     +headHTML(c)+sensesHTML(c)+exHTML(c)
@@ -94,7 +96,7 @@ function renderCards(){
 /* ---------- 測驗 ---------- */
 function goTest(){sess.phase='test';sess.order=shuffle(sess.round);sess.i=0;sess.roundWrong=[];renderQ()}
 function renderQ(){
-  show('deck');
+  show('deck');toTop();
   const c=sess.order[sess.i],n=sess.order.length,d=$('#deck');
   sess.answered=false;
   const top=steps(3)+`<div class="meta"><span>${sess.mode==='spell'?'拼字':'選擇題'}</span><span>${sess.i+1} / ${n}</span></div>`;
@@ -145,7 +147,7 @@ function nextQ(){
 
 /* ---------- 一輪結束 ---------- */
 function endRound(){
-  const d=$('#deck'),w=sess.roundWrong;
+  const d=$('#deck'),w=sess.roundWrong;toTop();
   if(!w.length){
     const tot=Object.values(sess.wc).reduce((a,b)=>a+b,0);
     d.innerHTML=steps(3)+`<div class="done"><p class="word">全部答對</p><p>這次共 ${sess.all.length} 個字，${sess.roundNo} 輪完成${tot?`，過程中錯了 ${Object.keys(sess.wc).length} 個字、共 ${tot} 次，已記到錯題本`:''}。</p>

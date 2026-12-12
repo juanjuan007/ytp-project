@@ -144,3 +144,51 @@ ul.good{margin:0;padding-left:20px}
 .opts button:disabled{opacity:1;cursor:default}
 .rules{margin:0;padding-left:1.2em;font-size:15px;display:grid;gap:4px}
 @media(prefers-reduced-motion:reduce){.deck{transition:none}}
+
+/* 手機版（700px 以下）：上方只留標題和設定，分頁改成固定在底部的分頁列 */
+.bar{position:relative}
+.keyBtn{text-decoration:none;color:var(--mut)}
+.keyBtn:hover{color:var(--ink)}
+@media(min-width:701px){.bar{flex-wrap:nowrap}nav{margin-left:auto}}
+@media(max-width:700px){
+  body{font-size:16px;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  header{position:sticky;top:0;z-index:5;background:var(--bg)}
+  .bar{padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));flex-wrap:nowrap}
+  .logo{font-size:17px}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--ink);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding-bottom:env(safe-area-inset-bottom)}
+  nav a{text-align:center;padding:0;min-height:56px;display:flex;align-items:center;justify-content:center;font-size:14px;border-bottom:0;border-top:3px solid transparent}
+  nav a[aria-current=page]{border-top-color:var(--ink);border-bottom:0;font-weight:700}
+  main{padding:20px 16px 32px}
+  h1{font-size:26px}
+  .sub{margin-bottom:16px;font-size:14px}
+  .grid,.wgrid{gap:20px}
+  .stats{margin-bottom:14px}
+  .stat{padding:8px 0}
+  .stat b{font-size:24px}
+  .stat small{font-size:12px}
+  .deck{padding:16px;min-height:0;gap:12px;margin:0 -4px}
+  .steps{font-size:12px;gap:4px 12px}
+  .steps .r{margin-left:0;width:100%}
+  .word{font-size:40px}
+  .ph{font-size:15px}
+  .senses{font-size:17px}
+  .ex .en{font-size:16px}
+  .nav{flex-direction:column;align-items:stretch}
+  .nav button{width:100%}
+  .nav .link{margin:6px 0 0;padding:8px 0;min-height:40px;justify-content:center}
+  .opts button{min-height:54px;font-size:16px}
+  .spell{flex-direction:column;align-items:stretch}
+  .spell input{flex:none!important;width:100%}
+  .spell button{width:100%;min-height:48px}
+  .done .row button,#qNext{width:100%;min-height:48px}
+  #go{width:100%;min-height:50px}
+  .presets{display:grid;grid-template-columns:1fr 1fr}
+  .presets button{padding:4px 6px;font-size:13px}
+  .pick{min-height:46px}
+  .setrow{grid-template-columns:minmax(0,1fr);gap:12px}
+  textarea{min-height:240px}
+  .paper{padding:14px;font-size:16px}
+  .tabs2 button{flex:1 1 45%}
+  .modal{align-items:flex-end;padding:0}
+  .modal>div{max-width:none;border-width:1px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+}
