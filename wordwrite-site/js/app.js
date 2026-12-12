@@ -1,6 +1,6 @@
 // 頁面切換、AI 金鑰設定、備份匯出匯入，以及啟動。這個檔案要最後載入。
 /* ---------- routing ---------- */
-const VIEWS={vocab:'nv',words:'nw',wrong:'nb',essay:'ne'};
+const VIEWS={vocab:'nv',words:'nw',wrong:'nb',read:'nr',essay:'ne'};
 function route(){
   const v=VIEWS[location.hash.slice(1)]?location.hash.slice(1):'vocab';
   for(const k in VIEWS){$('#'+k).hidden=k!==v;const a=$('#'+VIEWS[k]);if(k===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
@@ -11,7 +11,7 @@ function route(){
 addEventListener('hashchange',route);
 addEventListener('load',()=>scrollTo(0,0));
 saveLocal();syncSettings();renderMine();build();route();
-$('#syncNote').textContent='v8';
+$('#syncNote').textContent='v9';
 
 /* ---------- key ---------- */
 $('#keyBtn').onclick=e=>{e.preventDefault();$('#keyIn').value=getKey();$('#keyMsg').textContent=getKey()?'已儲存金鑰。':'尚未設定金鑰。';$('#keyModal').hidden=false;$('#keyIn').focus()};
@@ -21,7 +21,7 @@ $('#keyDel').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}client=null
 
 /* ---------- backup ---------- */
 $('#exp').onclick=()=>{
-  const blob=new Blob([JSON.stringify({app:'wordwrite',v:2,P,units,settings},null,1)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({app:'wordwrite',v:3,P,units,settings,notes:NOTES},null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wordwrite-進度-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
   $('#bkMsg').textContent='已下載備份檔。';
 };
@@ -32,6 +32,7 @@ $('#imp').onchange=async e=>{
       for(const [id,v] of Object.entries(d.P)){if(!P[id]||(v.due||0)>=(P[id].due||0))P[id]=v}
       for(const u of d.units||[])if(!units.find(x=>x.id===u.id))units.push(u);
       for(const v of Object.values(P))if(v.custom&&!v.unit){let u=units.find(x=>x.id==='u-misc');if(!u){u={id:'u-misc',name:'未分類'};units.push(u)}v.unit=u.id}
+      for(const nt of d.notes||[])if(!NOTES.find(x=>x.id===nt.id))NOTES.push(nt);saveNotes();renderNotes();
       if(d.settings)Object.assign(settings,d.settings,{pick:[...new Set([...(settings.pick||[]),...(d.settings.pick||[])])]});
       saveLocal();syncSettings();renderMine();build();$('#bkMsg').textContent='匯入完成。'});
   }catch(err){$('#bkMsg').textContent='這不是正確的備份檔。'}

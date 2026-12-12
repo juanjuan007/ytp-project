@@ -8,12 +8,12 @@
 <meta name="description" content="An English study app for Chinese-speaking learners with two parts: vocabulary flashcards with spaced repetition and spelling practice, and an English essay checker that marks grammar and spelling errors with explanations in Traditional Chinese. White paper look with red-pen corrections and yellow highlighter cards. Similar to Anki-style flashcards plus a grammar checker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
 <header><div class="bar">
   <a class="logo" href="#vocab">Luca 好可愛</a>
-  <nav><a href="#vocab" id="nv">背單字</a><a href="#words" id="nw">我的單字</a><a href="#wrong" id="nb">錯題本</a><a href="#essay" id="ne">改作文</a></nav>
+  <nav><a href="#vocab" id="nv">背單字</a><a href="#words" id="nw">我的單字</a><a href="#wrong" id="nb">錯題本</a><a href="#read" id="nr">文章剖析</a><a href="#essay" id="ne">改作文</a></nav>
   <a href="#" id="keyBtn" class="keyBtn">設定</a>
 </div></header>
 
@@ -28,7 +28,6 @@
         <div class="stat"><b id="sMast">0</b><small>已熟練</small></div>
       </div>
       <div id="setup" class="deck">
-        <div class="steps"><span class="on">1 範圍與數量</span><span>2 單字卡</span><span>3 測驗</span></div>
         <p class="lbl">範圍</p>
         <div id="unitPick" class="picks"></div>
         <div class="row" style="margin-top:10px"><button class="sm" id="pickAll">全選</button><button class="sm" id="pickNone">全不選</button><a href="#words" class="more">管理我的單字 →</a></div>
@@ -95,6 +94,25 @@
   </div>
 </section>
 
+<section id="read" hidden>
+  <h1>文章剖析</h1>
+  <div id="rdIn">
+    <div class="grid">
+      <div>
+        <input id="rdTitle" placeholder="標題" style="margin-bottom:10px">
+        <textarea id="rdTxt" style="min-height:300px" placeholder="貼上英文文章…"></textarea>
+        <div class="row" style="margin-top:10px;justify-content:space-between">
+          <span class="note" id="rdWc"></span>
+          <div class="row"><button id="rdSample">範例文章</button><button class="pri" id="rdGo">開始剖析</button></div>
+        </div>
+        <p class="note" id="rdMsg"></p>
+      </div>
+      <aside><div class="panel"><h2>我的筆記</h2><div id="noteList"></div></div></aside>
+    </div>
+  </div>
+  <div id="rdOut" hidden></div>
+</section>
+
 <section id="essay" hidden>
   <h1>英文作文批改</h1>
   <div class="grid">
@@ -135,12 +153,14 @@
 </div></div>
 <div class="modal" id="modal" hidden><div><h2 id="mT"></h2><p id="mB"></p><input id="mIn" hidden style="margin-bottom:12px"><div class="row" style="justify-content:flex-end"><button id="mNo">取消</button><button id="mOk" class="pri">確定</button></div></div></div>
 
-<script src="js/common.js?v=8"></script>
-<script src="js/ai.js?v=8"></script>
-<script src="js/vocab.js?v=8"></script>
-<script src="js/mywords.js?v=8"></script>
-<script src="js/wrongbook.js?v=8"></script>
-<script src="js/essay.js?v=8"></script>
-<script src="js/app.js?v=8"></script>
+<script src="js/common.js?v=9"></script>
+<script src="js/ai.js?v=9"></script>
+<script src="js/vocab.js?v=9"></script>
+<script src="js/mywords.js?v=9"></script>
+<script src="js/wrongbook.js?v=9"></script>
+<script src="js/essay.js?v=9"></script>
+<script src="js/samples.js?v=9"></script>
+<script src="js/read.js?v=9"></script>
+<script src="js/app.js?v=9"></script>
 </body>
 </html>

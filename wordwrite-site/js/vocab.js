@@ -63,7 +63,7 @@ function bindSay(c){
   document.querySelectorAll('#deck [data-sayw]').forEach(b=>b.onclick=()=>say(c.w));
 }
 const gloss=c=>{const s=(c.s||[]).find(x=>x[1]);return s?s[1].split('；').slice(0,2).join('；'):''};
-const steps=k=>`<div class="steps">${['1 範圍與數量','2 單字卡','3 測驗'].map((t,i)=>`<span class="${i+1===k?'on':''}">${t}</span>`).join('')}${sess&&sess.roundNo>1?`<span class="r">第 ${sess.roundNo} 輪</span>`:''}</div>`;
+const steps=k=>sess&&sess.roundNo>1?`<div class="steps"><span class="r">第 ${sess.roundNo} 輪</span></div>`:'';
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function show(which){$('#setup').hidden=which!=='setup';$('#deck').hidden=which==='setup';const d=$('#deck');d.classList.remove('ok','bad')}
 // 手機上換題時捲回卡片頂端
