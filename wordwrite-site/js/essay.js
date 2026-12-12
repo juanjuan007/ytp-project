@@ -4,20 +4,20 @@ const wc=()=>{const n=($('#essayTxt').value.match(/[A-Za-z']+/g)||[]).length;$('
 $('#essayTxt').oninput=()=>{wc();try{localStorage.setItem(LS+'.draft',$('#essayTxt').value)}catch(e){}};
 try{$('#essayTxt').value=localStorage.getItem(LS+'.draft')||''}catch(e){}
 wc();
-/* ---------- 上傳 PDF：交給 Gemini 讀出文字（打字或手寫掃描都可以） ---------- */
+/* ---------- 上傳 PDF（流程在 js/pdfparse.js） ---------- */
 $('#pdfIn').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   const msg=t=>{$('#result').innerHTML=t?`<div class="msg">${t}</div>`:''};
   if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf')return msg('請選擇 PDF 檔');
   if(f.size>15*1024*1024)return msg('檔案太大（上限 15 MB）');
-  $('#pdfBtn').classList.add('busy');msg('<span class="spin"></span>讀取 PDF 中…');
+  $('#pdfBtn').classList.add('busy');$('#pdfInfo').textContent='';msg('<span class="spin"></span>讀取 PDF 中…');
   try{
-    const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
-    let t=await askText([{inline_data:{mime_type:'application/pdf',data:b64}},{text:'This PDF contains an English essay written by a student (typed or handwritten). Transcribe it exactly as written, keeping every mistake in spelling, grammar and punctuation, and keeping the paragraph breaks. Do not correct anything. If the essay has a title, put it on the first line as "TITLE: <title>". Output only the essay text, nothing else.'}]);
-    t=t.replace(/^```[a-z]*\n?|```$/g,'').trim();
-    const m=t.match(/^TITLE:\s*(.+)\n+/i);if(m){if(!$('#topic').value.trim())$('#topic').value=m[1].trim();t=t.slice(m[0].length)}
-    if(!t)throw {code:'api'};
-    $('#essayTxt').value=t;$('#essayTxt').dispatchEvent(new Event('input'));msg('');
+    const r=await readPdf(f);
+    if(!r.text)throw {code:'api'};
+    if(r.title&&!$('#topic').value.trim())$('#topic').value=r.title;
+    $('#essayTxt').value=r.text;$('#essayTxt').dispatchEvent(new Event('input'));msg('');
+    const sec=(r.ms/1000).toFixed(r.ms<10000?1:0),s=r.st||{};
+    $('#pdfInfo').textContent=(r.how==='local'?'本機解析':'AI 辨識（掃描或手寫）')+`・${s.pages||1} 頁・${s.paras||1} 段`+(r.title?'・有標題':'')+(s.removed?`・移除頁首頁尾 ${s.removed} 行`:'')+`・${sec} 秒`;
   }catch(err){msg(esc(aiErr(err)))}
   $('#pdfBtn').classList.remove('busy');
 };
