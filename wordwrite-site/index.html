@@ -8,25 +8,19 @@
 <meta name="description" content="An English study app for Chinese-speaking learners with two parts: vocabulary flashcards with spaced repetition and spelling practice, and an English essay checker that marks grammar and spelling errors with explanations in Traditional Chinese. White paper look with red-pen corrections and yellow highlighter cards. Similar to Anki-style flashcards plus a grammar checker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=12">
+<link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body>
 <header><div class="bar">
   <a class="logo" href="#vocab">Luca 好可愛</a>
-  <nav><a href="#vocab" id="nv">背單字</a><a href="#words" id="nw">我的單字</a><a href="#notes" id="nb">筆記</a><a href="#read" id="nr">文章剖析</a><a href="#essay" id="ne">改作文</a></nav>
-  <a href="#" id="keyBtn" class="keyBtn">設定</a>
+  <nav><a href="#vocab" id="n-vocab">背單字</a><a href="#words" id="n-words">我的單字</a><a href="#wrong" id="n-wrong">單字錯誤</a><a href="#read" id="n-read">文章解析</a><a href="#articles" id="n-articles">我的文章</a><a href="#essay" id="n-essay">改作文</a><a href="#essays" id="n-essays">我的作文</a><a href="#grammar" id="n-grammar">文法錯誤</a><a href="#settings" id="n-settings">設定</a></nav>
 </div></header>
 
 <main>
 <section id="vocab">
-  <div class="grid">
+  <div class="narrow">
     <div>
       <h1>背單字</h1>
-      <div class="stats">
-        <div class="stat"><b id="sDue">0</b><small>今天複習</small></div>
-        <div class="stat"><b id="sWrong">0</b><small>單字筆記</small></div>
-        <div class="stat"><b id="sMast">0</b><small>已熟練</small></div>
-      </div>
       <div id="setup" class="deck">
         <p class="lbl">範圍</p>
         <div id="unitPick" class="picks"></div>
@@ -43,28 +37,20 @@
       <div class="deck" id="deck" aria-live="polite" hidden></div>
       <p class="note" id="syncNote">進度儲存中…</p>
     </div>
-    <aside>
-      <div class="panel">
-        <h2>備份進度</h2>
-        <div class="row"><button id="exp">匯出進度</button><label class="btnlike">匯入進度<input id="imp" type="file" accept=".json,application/json" hidden></label></div>
-        <p class="note" id="bkMsg"></p>
-      </div>
-    </aside>
   </div>
 </section>
 
-<section id="notes" hidden>
-  <h1>筆記</h1>
-  <div class="seg ntabs" role="group" aria-label="筆記"><button id="tWord" aria-pressed="true">單字筆記</button><button id="tGram" aria-pressed="false">文法筆記</button></div>
-  <div id="pWord">
-    <div class="row" style="margin-bottom:16px"><button class="pri" id="wbGo">練習</button><select id="wbN" style="width:auto"><option value="10">最多錯的 10 個</option><option value="20">最多錯的 20 個</option><option value="0">全部</option></select><button id="wbClear">清空</button></div>
-    <p class="note" id="wbMsg"></p>
-    <div class="scroll"><table class="wt"><thead><tr><th>單字</th><th>意思</th><th>錯幾次</th><th>最近錯</th><th>下次複習</th><th></th></tr></thead><tbody id="wbRows"></tbody></table></div>
-  </div>
-  <div id="pGram" hidden>
-    <div id="nList"><div id="noteList"></div></div>
-    <div id="gOut" hidden></div>
-  </div>
+<section id="wrong" hidden>
+  <h1>單字錯誤</h1>
+  <div class="row" style="margin-bottom:16px"><button class="pri" id="wbGo">練習</button><select id="wbN" style="width:auto"><option value="10">最多錯的 10 個</option><option value="20">最多錯的 20 個</option><option value="0">全部</option></select><button id="wbClear">清空</button></div>
+  <p class="note" id="wbMsg"></p>
+  <div class="scroll"><table class="wt"><thead><tr><th>單字</th><th>意思</th><th>錯幾次</th><th>最近錯</th><th>下次複習</th><th></th></tr></thead><tbody id="wbRows"></tbody></table></div>
+</section>
+
+<section id="articles" hidden>
+  <h1>我的文章</h1>
+  <div id="nList"><div id="noteList"></div></div>
+  <div id="gOut" hidden></div>
 </section>
 
 <section id="words" hidden>
@@ -103,7 +89,7 @@
 </section>
 
 <section id="read" hidden>
-  <h1>文章剖析</h1>
+  <h1>文章解析</h1>
   <div id="rdIn">
     <div class="grid">
       <div>
@@ -111,7 +97,7 @@
         <textarea id="rdTxt" style="min-height:300px" placeholder="貼上英文文章…"></textarea>
         <div class="row" style="margin-top:10px;justify-content:space-between">
           <span class="note" id="rdWc"></span>
-          <div class="row"><button id="rdLast" hidden>上一篇結果</button><button id="rdSample">範例文章</button><button class="pri" id="rdGo">開始剖析</button></div>
+          <div class="row"><button id="rdLast" hidden>上一篇結果</button><button id="rdSample">範例文章</button><button class="pri" id="rdGo">開始解析</button></div>
         </div>
         <p class="note" id="rdMsg"></p>
       </div>
@@ -148,26 +134,48 @@
   </div>
   <div id="marked"></div>
 </section>
+
+<section id="essays" hidden>
+  <h1>我的作文</h1>
+  <div id="esList"></div>
+</section>
+
+<section id="grammar" hidden>
+  <h1>文法錯誤</h1>
+  <div class="row" id="gmTypes" style="margin-bottom:16px"></div>
+  <div class="scroll"><table class="wt"><thead><tr><th>錯誤</th><th>改正</th><th>類型</th><th>說明</th><th>作文</th><th></th></tr></thead><tbody id="gmRows"></tbody></table></div>
+</section>
+
+<section id="settings" hidden>
+  <h1>設定</h1>
+  <div class="narrow">
+    <div class="panel">
+      <h2>Gemini API 金鑰</h2>
+      <p style="margin-top:0"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">到 Google AI Studio 取得</a></p>
+      <input id="keyIn" type="password" autocomplete="off" placeholder="AIza...">
+      <div class="row" style="margin-top:12px"><button class="pri" id="keyOk">儲存</button><button id="keyDel">清除</button></div>
+      <p class="note" id="keyMsg"></p>
+    </div>
+    <div class="panel">
+      <h2>備份進度</h2>
+      <div class="row"><button id="exp">匯出</button><label class="btnlike">匯入<input id="imp" type="file" accept=".json,application/json" hidden></label></div>
+      <p class="note" id="bkMsg"></p>
+    </div>
+  </div>
+</section>
 </main>
 
-<div class="modal" id="keyModal" hidden><div>
-<h2>設定</h2>
-<p>Gemini API 金鑰（<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">取得</a>）</p>
-<p class="note">只存在這台裝置。</p>
-<input id="keyIn" type="password" autocomplete="off" placeholder="AIza...">
-<div class="row" style="justify-content:space-between;margin-top:12px"><button id="keyDel">清除金鑰</button><span class="row"><button id="keyNo">關閉</button><button class="pri" id="keyOk">儲存</button></span></div>
-<p class="note" id="keyMsg"></p>
-</div></div>
 <div class="modal" id="modal" hidden><div><h2 id="mT"></h2><p id="mB"></p><input id="mIn" hidden style="margin-bottom:12px"><div class="row" style="justify-content:flex-end"><button id="mNo">取消</button><button id="mOk" class="pri">確定</button></div></div></div>
 
-<script src="js/common.js?v=12"></script>
-<script src="js/ai.js?v=12"></script>
-<script src="js/vocab.js?v=12"></script>
-<script src="js/mywords.js?v=12"></script>
-<script src="js/wrongbook.js?v=12"></script>
-<script src="js/essay.js?v=12"></script>
-<script src="js/samples.js?v=12"></script>
-<script src="js/read.js?v=12"></script>
-<script src="js/app.js?v=12"></script>
+<script src="js/common.js?v=13"></script>
+<script src="js/ai.js?v=13"></script>
+<script src="js/vocab.js?v=13"></script>
+<script src="js/mywords.js?v=13"></script>
+<script src="js/wrongbook.js?v=13"></script>
+<script src="js/essay.js?v=13"></script>
+<script src="js/samples.js?v=13"></script>
+<script src="js/read.js?v=13"></script>
+<script src="js/myessays.js?v=13"></script>
+<script src="js/app.js?v=13"></script>
 </body>
 </html>

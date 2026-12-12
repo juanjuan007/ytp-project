@@ -21,15 +21,23 @@ Rules:
 - "explanation" is in Traditional Chinese (Taiwan), 1-2 sentences, explaining the rule simply, like a teacher would.
 - "type" is one of: 文法, 時態, 拼字, 用字, 標點, 句構.
 - "corrected" is the full essay with only the errors fixed, keeping paragraphs.
-- Score: ${lvl==='senior'?'use the GSAT 20-point scale (內容5 組織5 文法句構4 字彙拼字4 體例2)':'a 0-100 score'}.
+- Score: ${lvl==='senior'?`use the official GSAT (學測) English writing rubric. Score each of 4 items from 0 to 5, total 20:
+  內容: 優 5-4 主題(句)清楚切題，並有具體、完整的相關細節支持 / 可 3 主題不夠清楚或突顯，部分相關敘述發展不全 / 差 2-1 主題不明，大部分相關敘述發展不全或與主題無關 / 劣 0 文不對題或沒寫
+  組織: 優 5-4 重點分明，有開頭、發展、結尾，前後連貫，轉承語使用得當 / 可 3 重點安排不妥，前後發展比例與轉承語使用欠妥 / 差 2-1 重點不明、前後不連貫 / 劣 0 全文毫無組織或未按提示寫作
+  文法句構: 優 5-4 全文幾無文法、格式、標點錯誤，文句結構富變化 / 可 3 文法、格式、標點錯誤少，且未影響文意之表達 / 差 2-1 文法、格式、標點錯誤多，且明顯影響文意之表達 / 劣 0 全文文法錯誤嚴重，導致文意不明
+  字彙拼字: 優 5-4 用字精確、得宜，且幾無拼字、大小寫錯誤 / 可 3 字詞單調、重複，用字偶有不當，少許拼字、大小寫錯誤，但不影響文意之表達 / 差 2-1 用字、拼字、大小寫錯誤多，明顯影響文意之表達 / 劣 0 只寫出或抄襲與題意有關的零碎字詞
+  If the essay is off-topic (文不對題) or empty, ALL four items are 0.
+  Put the four items in "rubric" (in this order), each with "item", "score", "level" (優/可/差/劣) and "comment" (one short sentence in Traditional Chinese explaining why). "score" is their sum.`:'a 0-100 score; "rubric" may be an empty array'}.
 - "strengths" and "tips": 2-3 short items each, in Traditional Chinese.
 Return ONLY JSON:
-{"score":number,"scale":${lvl==='senior'?20:100},"summary":"一句中文總評","errors":[{"original":"...","correction":"...","type":"文法","explanation":"..."}],"corrected":"...","strengths":["..."],"tips":["..."]}
+{"score":number,"scale":${lvl==='senior'?20:100},"rubric":[{"item":"內容","score":4,"level":"優","comment":"..."}],"summary":"一句中文總評","errors":[{"original":"...","correction":"...","type":"文法","explanation":"..."}],"corrected":"...","strengths":["..."],"tips":["..."]}
 ${topic?'Topic: '+topic+'\n':''}Essay:
 """
 ${t}
 """`;
-  try{result=await askJSON(prompt);text0=t;showResult()}
+  try{result=await askJSON(prompt);text0=t;
+    if(Array.isArray(result.rubric)&&result.rubric.length){result.score=result.rubric.reduce((a,x)=>a+(+x.score||0),0)}
+    saveEssay({topic,lvl,text:t,r:result});showResult()}
   catch(e){$('#result').innerHTML=`<div class="msg">${esc(aiErr(e))}</div>`}
   b.disabled=false;
 };
@@ -46,6 +54,7 @@ function showResult(){
   const li=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join('');
   $('#result').innerHTML=`<div class="score"><b>${esc(r.score)}</b><span>/ ${esc(r.scale||100)}　共 ${errs.length} 處錯誤</span></div>
     <p style="margin-top:0">${esc(r.summary||'')}</p>
+    ${(r.rubric||[]).length?`<table class="wt rubric"><tbody>${r.rubric.map(x=>`<tr><th>${esc(x.item)}</th><td class="rs"><b>${esc(x.score)}</b> / 5</td><td class="rl">${esc(x.level||'')}</td><td>${esc(x.comment||'')}</td></tr>`).join('')}</tbody></table>`:''}
     ${r.strengths?.length?`<h2>做得好的地方</h2><ul class="good">${li(r.strengths)}</ul>`:''}
     ${r.tips?.length?`<h2 style="margin-top:12px">下次可以加強</h2><ul class="good">${li(r.tips)}</ul>`:''}
     <h2 style="margin-top:16px">錯誤清單</h2>

@@ -44,7 +44,7 @@ async function askJSON(prompt){
   }
   throw last&&last.code==='nomodel'?{code:'api'}:last;
 }
-const aiErr=e=>({nokey:'請先按右上角「設定」貼上 API 金鑰。',badkey:'API 金鑰不正確，請到「設定」重新貼上。',rate_limited:'使用太頻繁或今天的免費額度用完了，請稍等一分鐘或明天再試。',billing:'這組金鑰的專案需要先在 Google AI Studio 設定帳單。',refusal:'這段內容無法處理。'})[e&&e.code]||'這次沒有回應成功，請再試一次。';
+const aiErr=e=>({nokey:'請先到「設定」貼上 Gemini API 金鑰。',badkey:'API 金鑰不正確，請到「設定」重新貼上。',rate_limited:'使用太頻繁或今天的免費額度用完了，請稍等一分鐘或明天再試。',billing:'這組金鑰的專案需要先在 Google AI Studio 設定帳單。',refusal:'這段內容無法處理。'})[e&&e.code]||'這次沒有回應成功，請再試一次。';
 
 $('#aiFill').onclick=async()=>{
   const items=parseLines();

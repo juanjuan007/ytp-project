@@ -19,12 +19,7 @@ async function build(){
   if($('#unitPick'))renderPick();
   setupInfo();
 }
-function stats(){
-  const now=Date.now(),cards=allCards();
-  $('#sDue').textContent=cards.filter(c=>c.seen&&c.due<=now).length;
-  $('#sWrong').textContent=Object.values(P).filter(v=>v.wrong>0).length;
-  $('#sMast').textContent=cards.filter(c=>(c.box||0)>=6).length;
-}
+function stats(){} // 統計列已移除，保留空函式讓其他地方的呼叫不出錯
 const hsh=w=>{let x=7;for(const ch of w)x=(x*31+ch.charCodeAt(0))>>>0;return x};
 // 這一輪要練的字：先從今天該複習的字隨機抽，不夠再從範圍內隨機抽新字，最後打亂順序
 function pickCards(){
