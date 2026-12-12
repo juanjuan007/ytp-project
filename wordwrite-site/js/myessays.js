@@ -18,8 +18,8 @@ $('#esList').onclick=e=>{
   const tr=e.target.closest('[data-e]');if(!tr)return;const es=ESSAYS.find(x=>x.id===tr.dataset.e);if(!es)return;
   if(e.target.closest('[data-del]'))return ask('刪除作文',`確定刪除「${essayTitle(es)}」？它的文法錯誤也會一起刪除。`,()=>{ESSAYS=ESSAYS.filter(x=>x!==es);saveEssays();renderEssays()});
   if(e.target.closest('[data-open]')){
-    $('#essayTxt').value=es.text;$('#topic').value=/…$/.test(es.t)?'':es.t;if(es.lvl)$('#lvl').value=es.lvl;wc();
-    result=es.r;text0=es.text;location.hash='essay';showResult();
+    $('#essayTxt').value=es.text;$('#topic').value=es.t||'';if(es.lvl)$('#lvl').value=es.lvl;wc();
+    result=es.r;text0=es.text;curTitle=essayTitle(es);location.hash='essay';showResult();
   }
 };
 

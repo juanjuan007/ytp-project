@@ -7,7 +7,7 @@ try{$('#essayTxt').value=localStorage.getItem(LS+'.draft')||''}catch(e){}
 wc();
 $('#sample').onclick=()=>{$('#essayTxt').value=SAMPLE;$('#topic').value='An Unforgettable Trip';wc()};
 const LV={junior:'Taiwanese junior-high student (CEFR A2)',senior:'Taiwanese senior-high student preparing for the GSAT English writing section (CEFR B1-B2)',adult:'university student / TOEIC or IELTS learner (CEFR B2-C1)'};
-let result=null,text0='';
+let result=null,text0='',curTitle='';
 $('#check').onclick=async()=>{
   const t=$('#essayTxt').value.trim();
   if(t.split(/\s+/).length<5){$('#result').innerHTML='<div class="msg">請先貼上至少幾句英文。</div>';return}
@@ -32,14 +32,15 @@ Rules:
 - For each rubric item also give "issues": the main problems for that item that are not already listed as single errors (e.g. 內容: 細節不夠具體; 組織: 沒有結論段) — 0 to 3 short items in Traditional Chinese, quote the essay in English when useful; and "improve": 2 to 3 concrete suggestions in Traditional Chinese, each with a short English example the student could use (e.g. a better topic sentence, a transition word, a more precise word, a more varied sentence pattern).
 - "strengths": 2-3 short items in Traditional Chinese.
 Return ONLY JSON:
-{"score":number,"scale":${lvl==='senior'?20:100},"rubric":[{"item":"內容","score":4,"level":"優","comment":"...","issues":["..."],"improve":["..."]}],"summary":"一句中文總評","errors":[{"original":"...","correction":"...","type":"文法","cat":"文法句構","explanation":"..."}],"corrected":"...","strengths":["..."]}
+{"title":"${topic?'the given topic, copied as is':'a short English title for this essay (2-6 words)'}","score":number,"scale":${lvl==='senior'?20:100},"rubric":[{"item":"內容","score":4,"level":"優","comment":"...","issues":["..."],"improve":["..."]}],"summary":"一句中文總評","errors":[{"original":"...","correction":"...","type":"文法","cat":"文法句構","explanation":"..."}],"corrected":"...","strengths":["..."]}
 ${topic?'Topic: '+topic+'\n':''}Essay:
 """
 ${t}
 """`;
   try{result=await askJSON(prompt);text0=t;
     if(lvl==='senior'&&Array.isArray(result.rubric)&&result.rubric.length){result.score=result.rubric.reduce((a,x)=>a+(+x.score||0),0)}
-    saveEssay({topic,lvl,text:t,r:result});showResult()}
+    curTitle=topic||String(result.title||'').trim()||'未命名作文';if(!topic)$('#topic').value=curTitle;
+    saveEssay({topic:curTitle,lvl,text:t,r:result});showResult()}
   catch(e){$('#result').innerHTML=`<div class="msg">${esc(aiErr(e))}</div>`}
   b.disabled=false;
 };
@@ -69,7 +70,7 @@ function showResult(){
       ${es.length?`<div class="errs">${es.map(([e,i])=>errItem(e,i)).join('')}</div>`:(x.issues||[]).length?'':'<p class="note">沒有</p>'}
       <h3>可以改進</h3>${imp.length?`<ul class="good">${li(imp)}</ul>`:'<p class="note">—</p>'}</div>`};
   const tabsHTML=`<div class="btabs" role="tablist">${rub.map((x,k)=>{const n=errs.filter(e=>catOf(e)===x.item).length;return `<button role="tab" data-tab="${k}" aria-selected="${!k}"><span class="tn">${esc(x.item)}</span>${x.score!==undefined&&x.score!==null?`<span class="ts"><b>${esc(x.score)}</b>/5</span>`:n?`<span class="ts">${n}</span>`:''}</button>`}).join('')}</div>${rub.map(panel).join('')}`;
-  $('#marked').innerHTML=`<div class="tabs2"><button class="pri" id="vMark" aria-pressed="true">紅筆標註</button><button class="ghost" id="vFix">修改後全文</button><button class="ghost" id="copy">複製修改後全文</button><button class="ghost" id="toVocab">把用錯的字加入「作文錯字」單元</button></div>
+  $('#marked').innerHTML=`<div class="tabs2"><button class="pri" id="vMark" aria-pressed="true">紅筆標註</button><button class="ghost" id="vFix">修改後全文</button><button class="ghost" id="copy">複製修改後全文</button><button class="ghost" id="toVocab">把用錯的字加入單字集</button></div>
     <div class="paper" id="paper">${html}</div><p class="note" id="cpMsg"></p>
     <div class="bmark">${tabsHTML}</div>`;
   const tab=k=>{document.querySelectorAll('.btabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==k));document.querySelectorAll('.bpanel').forEach(p=>p.hidden=p.dataset.p!=k)};
@@ -81,7 +82,7 @@ function showResult(){
   $('#toVocab').onclick=()=>{
     const ws=[...new Set(errs.filter(e=>/拼字|用字/.test(e.type||'')).map(e=>(String(e.correction).match(/[A-Za-z][A-Za-z\-']+/g)||[]).sort((a,b)=>b.length-a.length)[0]).filter(Boolean))];
     if(!ws.length){$('#cpMsg').textContent='這篇沒有拼字或用字錯誤可以加入。';return}
-    let u=units.find(x=>x.name==='作文錯字');if(!u){u=addUnit('作文錯字')}openUnit(u.id);$('#addTxt').value=ws.join('\n');location.hash='words';$('#aiFill').click();
+    const un=(curTitle||'未命名作文').slice(0,40);let u=units.find(x=>x.name===un);if(!u){u=addUnit(un)}openUnit(u.id);$('#addTxt').value=ws.join('\n');location.hash='words';$('#aiFill').click();
   };
   const hl=i=>{document.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));document.querySelectorAll(`[data-i="${i}"]`).forEach(x=>x.classList.add('on'))};
   document.querySelectorAll('.e').forEach(x=>{x.onclick=()=>{hl(x.dataset.i);paper.querySelector(`mark[data-i="${x.dataset.i}"]`)?.scrollIntoView({block:'center',behavior:'smooth'})};x.onkeydown=e=>{if(e.key==='Enter')x.click()}});
