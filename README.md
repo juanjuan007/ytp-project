@@ -1,19 +1,57 @@
-# ytp26h2-t02｜第 2 隊 Luca 好可愛
+# Word×Write 背單字・改作文
 
-第十一屆 YTP 第二階段一日黑客松 · 隊伍 Repository :) : D
+一個不需要伺服器的英文學習網頁，可以直接放在 GitHub Pages 上。
 
-## 這個 Repo 是什麼
-- 本競賽**所有評審依據皆以此 Repo 為準**：沒有推送上來的，等同沒有交付。
-- Repo 由主辦統一配發，隊員為 Write 權限；無法刪除、無法改可見性、無法移除隊員。
+- **背單字**：先選範圍與每輪數量 → 看單字卡（可跳過）→ 拼字或選擇題。答對卡片變淺綠、答錯變淺粉。一輪結束後只重練錯的字，直到全對。
+- **複習排程**：一次都沒錯依熟練度隔 1、2、4、7、15、30 天以上；錯 1 次 3 天後、錯 2 次 2 天後、錯 3 次以上明天再複習（`js/vocab.js` 的 `WRONG_DAYS`）。
+- **錯題本**：所有錯過的字與次數，可直接拿來練習。
+- **我的單字**：把自己的單字分成單元（例如課本每一課），可新增、編輯、搬移、刪除，AI 自動補中文、詞性與例句。
+- **改作文**：貼上英文作文，AI 標出文法、拼字、用字錯誤並用中文解說，給分（高中預設學測 20 分制）與修改後全文。
 
-## E1 課後作業（9/26 六 截止）
-1. 每位隊員各自在此 Repo 完成至少一次 commit（證明帳號、收信、推送權限都正常）。
-2. 填妥 `TEAM.md`（隊員名單，是名單凍結與現場驗身的比對依據）。
-3. 完成一次完整 PR 循環：開分支 → 發 Pull Request → 隊友 review → 合併。
+## 架設到 GitHub Pages
 
-## 約定
-- `main` 是交付分支，請以 PR 合併，不要直接 force push。
-- 大型檔案（模型權重、影片、資料集 >50 MB）請勿放進 Repo，改用連結。
-- GitHub Actions 為全 org 共用額度，除非必要請勿在每次 push 觸發 CI。
+1. 把這個 repository 設為 **Public**（免費帳號的 GitHub Pages 需要公開 repo）。
+2. 到 **Settings → Pages**，Source 選 **Deploy from a branch**，Branch 選 `main`、資料夾 `/ (root)`，按 Save。
+3. 約一分鐘後，網址會是 `https://<你的帳號>.github.io/<repo 名稱>/`。
 
-有問題請上 Discord - #ytp2026h2黑客松 專用(Private)頻道溝通。
+## AI 金鑰
+
+改作文需要 Anthropic API 金鑰（在 https://platform.claude.com/settings/keys 建立）。
+打開網頁後按右上角「AI 設定」貼上即可。金鑰只存在使用者自己的瀏覽器（localStorage），**不要把金鑰寫進程式碼或提交到 GitHub**。
+每個使用者要用自己的金鑰；如果之後想讓學生免金鑰使用，需要另外架一個小型代理伺服器（例如 Cloudflare Worker）保管金鑰。
+
+## 資料
+
+學習進度存在瀏覽器的 localStorage。換電腦前用「匯出進度」下載備份，再到新電腦「匯入進度」。
+
+## 檔案結構
+
+```
+index.html        頁面骨架（按鈕、輸入框、區塊）
+css/style.css     版面與配色
+js/bank/level1–6.js  內建字庫（大考中心 Level 1–6），勾選到才載入
+js/common.js      共用工具、進度儲存、複習間隔 IV
+js/ai.js          呼叫 Claude（模型、金鑰、錯誤訊息）
+js/vocab.js       背單字：選範圍、單字卡、拼字／選擇題、重練錯字、複習排程
+js/mywords.js     我的單字：單元管理，單字的新增、編輯、搬移、刪除
+js/wrongbook.js   錯題本
+js/essay.js       改作文：批改提示詞、紅筆標註
+js/app.js         頁面切換、AI 設定、備份匯出匯入、啟動（最後載入）
+```
+
+`index.html` 底部的 `<script>` 順序不能調換，`app.js` 一定要在最後。
+
+## 常見修改
+
+- 字庫：`js/bank/levelN.js`，每筆 `[單字, 詞性, 音標, [[詞性, 中文意思]], [[英文例句, 中文翻譯]]]`，可直接修正錯誤的釋義或例句。
+- 改顏色：`css/style.css` 最上面的 `--ink`（字與線）和 `--bg`（底色）。
+- 改複習間隔：`js/common.js` 的 `IV`（答對時，單位：天）與 `js/vocab.js` 的 `WRONG_DAYS`（答錯時）。
+- 改批改標準或評分方式：`js/essay.js` 裡的 `prompt`。
+- 換 AI 模型：`js/ai.js` 的 `model`。
+
+## 內建字庫的來源
+
+- 單字與分級：大考中心「高中英文參考詞彙表」（111 學年度起適用）Level 1–6，共 6,170 字。Level 1–4 約 4,000 字，Level 1–6 約 7,000 字。原表著作權屬大考中心，本專案僅供學習使用。
+- 中文釋義（一字多義）、音標：[ECDICT](https://github.com/skywind3000/ECDICT)（MIT 授權），以 OpenCC 轉成台灣繁體，只保留與詞彙表詞性相符的意思。
+- 例句與中文翻譯：[Tatoeba](https://tatoeba.org)（CC-BY 2.0 FR）。約 96% 的字有例句，其餘 235 字暫無。
+- 這些資料是自動整理的，少數釋義或翻譯可能不夠精準，發現錯誤可以直接改 `js/bank` 裡的檔案。
